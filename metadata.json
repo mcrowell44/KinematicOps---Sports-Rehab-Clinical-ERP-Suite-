@@ -1,0 +1,7 @@
+{
+  "name": "KinematicOps - Sports Rehab & Clinical ERP Suite",
+  "description": "Productized sports rehabilitation ERP and ambient voice scribing platform unifying zapAI.io with Microsoft Dynamics 365 and Power Platform for high-performance athletic clinics.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

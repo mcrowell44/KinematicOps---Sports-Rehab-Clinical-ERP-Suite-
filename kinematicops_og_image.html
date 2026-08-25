@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>KinematicOps - Open Graph Card Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .og-card {
+      width: 1200px;
+      height: 630px;
+      background: #070A10;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 64px 80px;
+      border: 1px solid #1e293b;
+    }
+    .bg-glow-1 {
+      position: absolute;
+      top: -100px;
+      right: -100px;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.25) 0%, rgba(0,0,0,0) 70%);
+      pointer-events: none;
+    }
+    .bg-glow-2 {
+      position: absolute;
+      bottom: -150px;
+      left: -100px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, rgba(0,0,0,0) 70%);
+      pointer-events: none;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 10;
+    }
+    .logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo-icon {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, #06b6d4, #3b82f6, #10b981);
+      border-radius: 16px;
+      padding: 2px;
+    }
+    .logo-inner {
+      width: 100%;
+      height: 100%;
+      background: #070A10;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+    .logo-title span { color: #06b6d4; }
+    .partner-pill {
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      padding: 8px 18px;
+      border-radius: 9999px;
+      color: #38bdf8;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .content {
+      position: relative;
+      z-index: 10;
+      margin-top: 20px;
+    }
+    .headline {
+      font-size: 54px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 16px;
+    }
+    .headline span {
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subhead {
+      font-size: 22px;
+      color: #94a3b8;
+      max-width: 840px;
+      line-height: 1.4;
+    }
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #1e293b;
+      padding-top: 28px;
+      position: relative;
+      z-index: 10;
+    }
+    .stats {
+      display: flex;
+      gap: 40px;
+    }
+    .stat-item h5 {
+      font-size: 28px;
+      font-weight: 900;
+      color: #38bdf8;
+    }
+    .stat-item p {
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .guarantee-badge {
+      color: #34d399;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="og-card">
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+    
+    <div class="header">
+      <div class="logo-badge">
+        <div class="logo-icon">
+          <div class="logo-inner">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="logo-title">KINEMATIC<span>OPS</span></div>
+          <div style="font-size: 12px; color: #34d399; font-weight: 600;">Powered by zapAI.io</div>
+        </div>
+      </div>
+      <div class="partner-pill">OFFICIAL MICROSOFT PARTNER SOLUTION</div>
+    </div>
+
+    <div class="content">
+      <h1 class="headline">Automate Your <span>Patient-to-Pitch</span><br>Sports Rehab Pipeline</h1>
+      <p class="subhead">Ambient AI Voice Scribing &times; Microsoft Dynamics 365. Eliminating 2.5 hours of daily PT charting for elite sports medicine clinics.</p>
+    </div>
+
+    <div class="footer">
+      <div class="stats">
+        <div class="stat-item">
+          <h5>75% Less</h5>
+          <p>PT Charting Time</p>
+        </div>
+        <div class="stat-item">
+          <h5 style="color: #34d399;">3 Weeks</h5>
+          <p>Turnkey Go-Live</p>
+        </div>
+        <div class="stat-item">
+          <h5 style="color: #a855f7;">VALD & GPS</h5>
+          <p>Telemetry Sync</p>
+        </div>
+      </div>
+      <div class="guarantee-badge">
+        <span>$0 Ongoing Staff Training Guarantee</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
