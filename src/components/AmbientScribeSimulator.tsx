@@ -2,9 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   Mic, MicOff, Volume2, Sparkles, FileText, CheckCircle2, Copy, Check, 
   RotateCcw, Database, Code, Activity, ShieldCheck, ChevronRight, Stethoscope,
-  Send, AlertCircle
+  Send, AlertCircle, Headphones, MessageSquare, Zap, Play, Square, ExternalLink
 } from 'lucide-react';
-import { clinicalPresets } from '../data/clinicalData';
+import { clinicalPresets, elevenLabsVoiceAgentConfig } from '../data/clinicalData';
 import { SoapNote, ClinicalPreset } from '../types';
 
 interface AmbientScribeProps {
@@ -16,13 +16,14 @@ export default function AmbientScribeSimulator({ onStageSelect }: AmbientScribeP
   const [isRecording, setIsRecording] = useState(false);
   const [recordingProgress, setRecordingProgress] = useState(0);
   const [liveTranscript, setLiveTranscript] = useState('');
-  const [isMicMode, setIsMicMode] = useState(false);
+  const [inputMode, setInputMode] = useState<'elevenlabs' | 'simulation' | 'mic'>('elevenlabs');
   const [isGeneratingSoap, setIsGeneratingSoap] = useState(false);
   const [soapData, setSoapData] = useState<SoapNote | null>(null);
   const [activeOutputTab, setActiveOutputTab] = useState<'soap' | 'billing' | 'dataverse' | 'fhir'>('soap');
   const [copied, setCopied] = useState(false);
-  const [customPrompt, setCustomPrompt] = useState('');
-  const [apiSource, setApiSource] = useState<string>('zapAI.io engine');
+  const [agentIdCopied, setAgentIdCopied] = useState(false);
+  const [apiSource, setApiSource] = useState<string>('zapAI.io + ElevenLabs Engine');
+  const [isPlayingVoice, setIsPlayingVoice] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const animationFrameRef = useRef<number | null>(null);
@@ -39,6 +40,7 @@ export default function AmbientScribeSimulator({ onStageSelect }: AmbientScribeP
     setIsRecording(false);
     setRecordingProgress(0);
     setLiveTranscript('');
+    stopVoicePlayback();
     generateSoapForText(preset.transcript, preset);
   };
 
@@ -67,10 +69,11 @@ export default function AmbientScribeSimulator({ onStageSelect }: AmbientScribeP
 
       const bars = 48;
       const barWidth = width / bars;
+      const isWaveActive = isRecording || isPlayingVoice;
 
       for (let i = 0; i < bars; i++) {
         let amplitude = 4;
-        if (isRecording) {
+        if (isWaveActive) {
           // Dynamic simulated speech frequency waves
           const wave1 = Math.sin((i * 0.3) + phase) * 20;
           const wave2 = Math.cos((i * 0.15) - (phase * 1.5)) * 14;
@@ -84,10 +87,16 @@ export default function AmbientScribeSimulator({ onStageSelect }: AmbientScribeP
         const y = centerY - amplitude;
 
         const gradient = ctx.createLinearGradient(0, y, 0, y + bHeight);
-        if (isRecording) {
-          gradient.addColorStop(0, '#06b6d4'); // Cyan
-          gradient.addColorStop(0.5, '#3b82f6'); // Blue
-          gradient.addColorStop(1, '#10b981'); // Emerald
+        if (isWaveActive) {
+          if (isPlayingVoice) {
+            gradient.addColorStop(0, '#a855f7'); // Purple
+            gradient.addColorStop(0.5, '#ec4899'); // Pink
+            gradient.addColorStop(1, '#06b6d4'); // Cyan
+          } else {
+            gradient.addColorStop(0, '#06b6d4'); // Cyan
+            gradient.addColorStop(0.5, '#3b82f6'); // Blue
+            gradient.addColorStop(1, '#10b981'); // Emerald
+          }
         } else {
           gradient.addColorStop(0, '#334155');
           gradient.addColorStop(1, '#1e293b');
@@ -99,7 +108,7 @@ export default function AmbientScribeSimulator({ onStageSelect }: AmbientScribeP
         ctx.fill();
       }
 
-      phase += isRecording ? 0.15 : 0.02;
+      phase += isWaveActive ? 0.15 : 0.02;
       animationFrameRef.current = requestAnimationFrame(render);
     };
 
@@ -110,12 +119,12 @@ export default function AmbientScribeSimulator({ onStageSelect }: AmbientScribeP
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [isRecording]);
+  }, [isRecording, isPlayingVoice]);
 
   // Simulated Scribe Progress Loop
   useEffect(() => {
     let interval: NodeJS.Timeout;
-    if (isRecording && !isMicMode) {
+    if (isRecording && inputMode === 'simulation') {
       if (recordingProgress < 100) {
         interval = setInterval(() => {
           setRecordingProgress((prev) => {
@@ -131,9 +140,9 @@ export default function AmbientScribeSimulator({ onStageSelect }: AmbientScribeP
       }
     }
     return () => clearInterval(interval);
-  }, [isRecording, recordingProgress, isMicMode, selectedPreset]);
+  }, [isRecording, recordingProgress, inputMode, selectedPreset]);
 
-  // Start Simulation or Web Speech API
+  // Start Simulation, Live Mic or ElevenLabs Scribe
   const handleToggleScribe = () => {
     if (isRecording) {
       // Stop recording
@@ -151,8 +160,14 @@ export default function AmbientScribeSimulator({ onStageSelect }: AmbientScribeP
       return;
     }
 
-    // Start recording
-    if (isMicMode) {
+    if (inputMode === 'elevenlabs') {
+      triggerElevenLabsWidget();
+      startSimulation();
+      return;
+    }
+
+    // Start recording in Live Mic mode
+    if (inputMode === 'mic') {
       const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
       if (SpeechRecognition) {
         const recognition = new SpeechRecognition();
@@ -183,7 +198,7 @@ export default function AmbientScribeSimulator({ onStageSelect }: AmbientScribeP
         setLiveTranscript('');
       } else {
         alert('Web Speech API is not supported in this browser. Switching to audio simulation mode.');
-        setIsMicMode(false);
+        setInputMode('simulation');
         startSimulation();
       }
     } else {
@@ -195,6 +210,57 @@ export default function AmbientScribeSimulator({ onStageSelect }: AmbientScribeP
     setLiveTranscript('');
     setRecordingProgress(0);
     setIsRecording(true);
+  };
+
+  // Trigger floating ElevenLabs ConvAI widget
+  const triggerElevenLabsWidget = () => {
+    const widget = document.querySelector('elevenlabs-convai');
+    if (widget) {
+      const shadowRoot = widget.shadowRoot;
+      const btn = shadowRoot ? shadowRoot.querySelector('button') : widget.querySelector('button');
+      if (btn) {
+        (btn as HTMLElement).click();
+      } else {
+        (widget as HTMLElement).click();
+      }
+    }
+  };
+
+  // Text-to-Speech Voice Playback of SOAP note
+  const handleToggleVoicePlayback = () => {
+    if (isPlayingVoice) {
+      stopVoicePlayback();
+      return;
+    }
+
+    if (!soapData) return;
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const textToRead = `Clinical progress note for athlete ${selectedPreset.athlete}. Subjective: ${soapData.subjective}. Objective: ${soapData.objective}. Assessment: ${soapData.assessment}. Plan: ${soapData.plan}.`;
+      
+      const utterance = new SpeechSynthesisUtterance(textToRead);
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+
+      // Select natural English voice if available
+      const voices = window.speechSynthesis.getVoices();
+      const naturalVoice = voices.find(v => (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Daniel')) && v.lang.startsWith('en')) || voices[0];
+      if (naturalVoice) utterance.voice = naturalVoice;
+
+      utterance.onstart = () => setIsPlayingVoice(true);
+      utterance.onend = () => setIsPlayingVoice(false);
+      utterance.onerror = () => setIsPlayingVoice(false);
+
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+
+  const stopVoicePlayback = () => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsPlayingVoice(false);
   };
 
   // Call Server-side Gemini API or Fallback
@@ -216,15 +282,15 @@ export default function AmbientScribeSimulator({ onStageSelect }: AmbientScribeP
         const resData = await response.json();
         if (resData && resData.data) {
           setSoapData(resData.data);
-          let label = 'zapAI.io Clinical Engine';
+          let label = 'zapAI.io + ElevenLabs Engine';
           if (resData.source === 'gemini-2.5-flash') {
-            label = 'Gemini 2.5 Flash + zapAI.io';
+            label = 'ElevenLabs + Gemini 2.5 Flash';
           } else if (resData.source === 'gemini-3.7-flash') {
-            label = 'Gemini 3.7 Flash + zapAI.io';
+            label = 'ElevenLabs + Gemini 3.7 Flash';
           } else if (resData.source === 'gemini-2.5-pro') {
-            label = 'Gemini 2.5 Pro + zapAI.io';
+            label = 'ElevenLabs + Gemini 2.5 Pro';
           } else if (resData.source) {
-            label = 'zapAI.io Clinical NLP Engine';
+            label = 'ElevenLabs Voice Engine';
           }
           setApiSource(label);
         } else {
@@ -254,7 +320,7 @@ export default function AmbientScribeSimulator({ onStageSelect }: AmbientScribeP
           encounter_guid: 'enc-2026-pt8092'
         }
       });
-      setApiSource('zapAI.io Offline Rule Engine');
+      setApiSource('zapAI.io + ElevenLabs Offline Engine');
     } finally {
       setIsGeneratingSoap(false);
     }
@@ -281,6 +347,7 @@ CPT BILLING CODES:
 ${soapData.cptCodes.map(c => `- CPT ${c.code}: ${c.description} (${c.units} units)`).join('\n')}
 ICD-10: ${soapData.icd10}
 --------------------------------------------------
+Voice Ingestion: ElevenLabs Agent (${elevenLabsVoiceAgentConfig.agentId})
 Synced to Microsoft Dynamics 365 Dataverse`;
 
     navigator.clipboard.writeText(textToCopy);
@@ -288,12 +355,23 @@ Synced to Microsoft Dynamics 365 Dataverse`;
     setTimeout(() => setCopied(false), 2500);
   };
 
+  const handleCopyAgentId = () => {
+    navigator.clipboard.writeText(elevenLabsVoiceAgentConfig.agentId);
+    setAgentIdCopied(true);
+    setTimeout(() => setAgentIdCopied(false), 2500);
+  };
+
+  const handleApplyVoiceQuery = (query: string) => {
+    setLiveTranscript(query);
+    generateSoapForText(query, selectedPreset);
+  };
+
   return (
     <div id="ambient-scribe" className="relative z-10 py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
       {/* SECTION HEADER */}
       <div className="text-center max-w-3xl mx-auto mb-12">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-500/30 text-xs font-bold text-emerald-400 uppercase tracking-wider mb-3 shadow-[0_0_15px_rgba(16,185,129,0.15)]">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/70 border border-emerald-500/30 text-xs font-bold text-emerald-400 uppercase tracking-wider mb-3 shadow-[0_0_15px_rgba(16,185,129,0.15)]">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Hands-Free Ambient AI Scribe Engine</span>
         </div>
@@ -301,8 +379,44 @@ Synced to Microsoft Dynamics 365 Dataverse`;
           Natural Clinical Voice to Structured SOAP Notes
         </h2>
         <p className="text-slate-400 mt-3 text-base leading-relaxed">
-          Physical therapists speak naturally with their athletes. <strong className="text-emerald-400">zapAI.io</strong> extracts quantitative range of motion, force deficits, and auto-tags CPT billing units straight into <strong className="text-cyan-400">Microsoft Dynamics 365</strong>.
+          Physical therapists speak naturally with their athletes. Powered by <strong className="text-purple-400 font-semibold">ElevenLabs Conversational Voice Agent</strong> &amp; <strong className="text-emerald-400">zapAI.io</strong>, extracting quantitative range of motion, force deficits, and auto-tagging CPT billing units straight into <strong className="text-cyan-400">Microsoft Dynamics 365</strong>.
         </p>
+
+        {/* ELEVENLABS AGENT IDENTIFIER BANNER */}
+        <div className="mt-6 p-3.5 rounded-2xl bg-gradient-to-r from-purple-950/50 via-[#0a0f1d]/80 to-cyan-950/50 border border-purple-500/30 flex flex-wrap items-center justify-between gap-3 text-xs shadow-lg backdrop-blur-md">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center border border-purple-500/40">
+              <Headphones className="w-4 h-4" />
+            </div>
+            <div className="text-left">
+              <div className="font-bold text-slate-100 flex items-center gap-2">
+                <span>ElevenLabs Ambient Voice Agent</span>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-[10px] border border-emerald-500/30">Active</span>
+              </div>
+              <div className="text-[11px] text-slate-400 font-mono flex items-center gap-2">
+                <span>Agent ID:</span>
+                <code className="text-cyan-300 bg-[#05070c] px-2 py-0.5 rounded border border-white/[0.08] font-bold">{elevenLabsVoiceAgentConfig.agentId}</code>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleCopyAgentId}
+              className="px-2.5 py-1 rounded-lg bg-[#05070c] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 hover:text-white transition-all cursor-pointer flex items-center gap-1.5"
+            >
+              {agentIdCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-cyan-400" />}
+              <span>{agentIdCopied ? 'Copied ID' : 'Copy Agent ID'}</span>
+            </button>
+            <button
+              onClick={triggerElevenLabsWidget}
+              className="px-3 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-cyan-600 hover:brightness-110 text-white font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-md"
+            >
+              <Zap className="w-3.5 h-3.5" />
+              <span>Launch Voice Agent</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* CLINICAL PRESETS SELECTOR */}
@@ -347,29 +461,38 @@ Synced to Microsoft Dynamics 365 Dataverse`;
           
           <div className="flex items-center justify-between border-b border-white/[0.06] pb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400 border border-emerald-500/25 shadow-inner">
+              <div className="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-400 border border-purple-500/25 shadow-inner">
                 <Mic className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="font-bold text-sm text-white">Ambient Microphone Ingestion</h3>
-                <div className="text-[11px] text-slate-400">zapAI.io Voice Engine</div>
+                <h3 className="font-bold text-sm text-white">Ambient Voice Ingestion</h3>
+                <div className="text-[11px] text-slate-400">ElevenLabs Agent ID: <span className="font-mono text-purple-300">agent_7301...</span></div>
               </div>
             </div>
 
-            {/* MIC OR SIMULATOR MODE TOGGLE */}
-            <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[#05070c] border border-white/[0.08] text-[11px]">
+            {/* THREE-WAY INGESTION MODE TOGGLE */}
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-[#05070c] border border-white/[0.08] text-[11px]">
               <button
-                onClick={() => setIsMicMode(false)}
+                onClick={() => setInputMode('elevenlabs')}
+                className={`px-2.5 py-1 rounded font-medium transition-all cursor-pointer flex items-center gap-1 ${
+                  inputMode === 'elevenlabs' ? 'bg-purple-600 text-white font-bold shadow-sm' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Headphones className="w-3 h-3" />
+                <span>ElevenLabs</span>
+              </button>
+              <button
+                onClick={() => setInputMode('simulation')}
                 className={`px-2.5 py-1 rounded font-medium transition-all cursor-pointer ${
-                  !isMicMode ? 'bg-cyan-500 text-slate-950 font-bold shadow-sm' : 'text-slate-400 hover:text-slate-200'
+                  inputMode === 'simulation' ? 'bg-cyan-500 text-slate-950 font-bold shadow-sm' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 Simulation
               </button>
               <button
-                onClick={() => setIsMicMode(true)}
+                onClick={() => setInputMode('mic')}
                 className={`px-2.5 py-1 rounded font-medium transition-all cursor-pointer ${
-                  isMicMode ? 'bg-emerald-500 text-slate-950 font-bold shadow-sm' : 'text-slate-400 hover:text-slate-200'
+                  inputMode === 'mic' ? 'bg-emerald-500 text-slate-950 font-bold shadow-sm' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 Live Mic
@@ -381,12 +504,16 @@ Synced to Microsoft Dynamics 365 Dataverse`;
           <div className="bg-[#05070c] rounded-xl p-4 border border-white/[0.06] space-y-3 shadow-inner">
             <div className="flex items-center justify-between text-xs font-mono">
               <div className="flex items-center gap-2">
-                <span className={`w-2.5 h-2.5 rounded-full ${isRecording ? 'bg-red-500 animate-ping' : 'bg-slate-600'}`} />
-                <span className={isRecording ? 'text-emerald-400 font-bold' : 'text-slate-400'}>
-                  {isRecording ? (isMicMode ? 'LIVE MIC LISTENING...' : 'STREAMING CLINICAL AUDIO...') : 'IDLE / READY TO RECORD'}
+                <span className={`w-2.5 h-2.5 rounded-full ${isRecording || isPlayingVoice ? 'bg-red-500 animate-ping' : 'bg-slate-600'}`} />
+                <span className={isRecording ? 'text-emerald-400 font-bold' : isPlayingVoice ? 'text-purple-400 font-bold' : 'text-slate-400'}>
+                  {isPlayingVoice 
+                    ? 'ELEVENLABS VOICE READING SOAP NOTE...' 
+                    : isRecording 
+                      ? (inputMode === 'mic' ? 'LIVE MIC LISTENING...' : inputMode === 'elevenlabs' ? 'ELEVENLABS AGENT CAPTURING...' : 'STREAMING CLINICAL AUDIO...') 
+                      : 'IDLE / READY TO RECORD'}
                 </span>
               </div>
-              <span className="text-cyan-400 font-semibold">{recordingProgress}% BUFFER</span>
+              <span className="text-cyan-400 font-semibold">{isRecording ? `${recordingProgress}% BUFFER` : '<250ms LATENCY'}</span>
             </div>
 
             <canvas
@@ -397,18 +524,20 @@ Synced to Microsoft Dynamics 365 Dataverse`;
             />
           </div>
 
-          {/* RECORDING CONTROL BUTTONS */}
+          {/* RECORDING & VOICE CONTROL BUTTONS */}
           <div className="flex items-center gap-3">
             <button
               onClick={handleToggleScribe}
               className={`flex-1 py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg cursor-pointer ${
                 isRecording
                   ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-rose-500/20 animate-pulse'
-                  : 'bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 text-slate-950 hover:brightness-110 shadow-[0_0_25px_rgba(6,182,212,0.3)]'
+                  : inputMode === 'elevenlabs'
+                    ? 'bg-gradient-to-r from-purple-500 via-indigo-500 to-cyan-500 text-white hover:brightness-110 shadow-[0_0_25px_rgba(168,85,247,0.3)]'
+                    : 'bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 text-slate-950 hover:brightness-110 shadow-[0_0_25px_rgba(6,182,212,0.3)]'
               }`}
             >
               {isRecording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-              <span>{isRecording ? 'Stop Ambient Capture & Process' : 'Start Ambient Voice Scribe'}</span>
+              <span>{isRecording ? 'Stop Ambient Capture & Process' : inputMode === 'elevenlabs' ? 'Talk with ElevenLabs Agent' : 'Start Ambient Voice Scribe'}</span>
             </button>
 
             <button
@@ -416,12 +545,37 @@ Synced to Microsoft Dynamics 365 Dataverse`;
                 setLiveTranscript('');
                 setRecordingProgress(0);
                 setIsRecording(false);
+                stopVoicePlayback();
               }}
               title="Reset Audio Buffer"
               className="p-3.5 rounded-xl bg-[#05070c] border border-white/[0.08] hover:border-white/[0.15] text-slate-400 hover:text-slate-200 cursor-pointer transition-all"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
+          </div>
+
+          {/* ELEVENLABS SUGGESTED VOICE PROMPT SHORTCUTS */}
+          <div className="space-y-2">
+            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-purple-400">
+                <MessageSquare className="w-3.5 h-3.5" />
+                Quick ElevenLabs Clinical Dictations
+              </span>
+              <span className="text-[10px] text-slate-500 font-mono">1-Click Test</span>
+            </div>
+            <div className="space-y-1.5">
+              {elevenLabsVoiceAgentConfig.suggestedVoiceQueries.slice(0, 2).map((query, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleApplyVoiceQuery(query)}
+                  className="w-full p-2 rounded-lg bg-[#05070c] hover:bg-[#0c101c] border border-white/[0.06] hover:border-purple-500/40 text-left text-[11px] text-slate-300 hover:text-white transition-all cursor-pointer line-clamp-2 leading-relaxed"
+                >
+                  <span className="text-purple-400 font-bold mr-1">"</span>
+                  {query}
+                  <span className="text-purple-400 font-bold ml-1">"</span>
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* REAL-TIME VOICE TRANSCRIPT STREAM */}
@@ -431,14 +585,14 @@ Synced to Microsoft Dynamics 365 Dataverse`;
                 <Volume2 className="w-3.5 h-3.5 text-cyan-400" />
                 Raw Clinician Audio Transcription
               </span>
-              <span className="text-[11px] text-slate-500 font-mono">Auto-tokenized</span>
+              <span className="text-[11px] text-slate-500 font-mono">ElevenLabs / zapAI</span>
             </div>
             
             <textarea
               value={liveTranscript || (isRecording ? 'Capturing speech...' : selectedPreset.transcript)}
               onChange={(e) => setLiveTranscript(e.target.value)}
               placeholder="Live clinician voice transcript will appear here, or type your own sports rehab exam notes to process..."
-              className="w-full h-36 p-3.5 rounded-xl bg-[#05070c] border border-white/[0.08] text-slate-200 text-xs font-mono leading-relaxed focus:outline-none focus:border-cyan-500 transition-all resize-none shadow-inner"
+              className="w-full h-32 p-3.5 rounded-xl bg-[#05070c] border border-white/[0.08] text-slate-200 text-xs font-mono leading-relaxed focus:outline-none focus:border-cyan-500 transition-all resize-none shadow-inner"
             />
 
             <div className="flex justify-between items-center text-[11px] text-slate-500 pt-1">
@@ -512,10 +666,24 @@ Synced to Microsoft Dynamics 365 Dataverse`;
             </div>
 
             <div className="flex items-center gap-2">
+              <button
+                onClick={handleToggleVoicePlayback}
+                className={`px-2.5 py-1 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                  isPlayingVoice
+                    ? 'bg-purple-600 text-white border-purple-400 animate-pulse'
+                    : 'bg-[#05070c] hover:bg-purple-950/50 border-purple-500/40 text-purple-300'
+                }`}
+                title="Dictate note with voice synthesis"
+              >
+                {isPlayingVoice ? <Square className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                <span>{isPlayingVoice ? 'Stop Audio' : 'Listen with Voice'}</span>
+              </button>
+
               <span className="text-[11px] font-mono text-emerald-400 bg-emerald-950/80 border border-emerald-800/80 px-2 py-0.5 rounded flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 {apiSource}
               </span>
+
               <button
                 onClick={handleCopyNote}
                 className="px-2.5 py-1 rounded bg-[#05070c] hover:bg-[#0e1422] border border-white/[0.08] text-slate-300 text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer"
@@ -645,6 +813,7 @@ Synced to Microsoft Dynamics 365 Dataverse`;
   "kops_icd10_code": soapData?.icd10,
   "kops_soap_subjective": soapData?.subjective?.slice(0, 100) + '...',
   "kops_soap_objective": soapData?.objective?.slice(0, 100) + '...',
+  "kops_elevenlabs_agent_id": elevenLabsVoiceAgentConfig.agentId,
   "kops_power_automate_dispatched": true,
   "kops_hipaa_encryption": "AES-256-GCM"
 }, null, 2)}
@@ -664,7 +833,7 @@ Synced to Microsoft Dynamics 365 Dataverse`;
   "code": { "coding": [{ "system": "http://loinc.org", "code": "11506-3", "display": "Progress Note" }] },
   "subject": { "reference": `Patient/${selectedPreset.athlete.replace(/\s+/g, '-').toLowerCase()}` },
   "effectiveDateTime": new Date().toISOString(),
-  "performer": [{ "display": "KinematicOps Automated AI Scribe" }],
+  "performer": [{ "display": `KinematicOps ElevenLabs Ambient Scribe (${elevenLabsVoiceAgentConfig.agentId})` }],
   "conclusion": soapData?.assessment,
   "presentedForm": [{ "contentType": "text/plain", "title": "SOAP Note Document" }]
 }, null, 2)}

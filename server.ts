@@ -111,6 +111,26 @@ KinematicOps Intake Dispatcher`;
   });
 });
 
+// ElevenLabs Conversational Voice Agent Configuration Endpoint
+app.get("/api/elevenlabs/agent", (req, res) => {
+  const agentId = process.env.ELEVENLABS_AGENT_ID || "agent_7301khmrgktvecb8chf85h3sb5at";
+  res.json({
+    agentId,
+    name: "KinematicOps Ambient Voice Scribe & Sports Rehab Agent",
+    status: "active",
+    latency: "<250ms Ultra-Low Latency",
+    voiceEngine: "ElevenLabs Conversational AI + Ultra-Realistic Voice",
+    language: "en-US",
+    description: "Hands-free conversational agent for sports medicine SOAP notes, goniometric ROM capture, force asymmetry deficit analysis, and CPT billing unit verification.",
+    suggestedPrompts: [
+      "I'm examining Marcus Crowell 6 weeks post-op ACL reconstruction with patellar tendon autograft. Range of motion is 0 to 134 degrees. Force plate CMJ asymmetry is 8.4 percent.",
+      "Summarize the objective assessment for today's session: 3 units 97110 and 1 unit 97112 with neuromuscular re-ed.",
+      "Does this athlete meet Return-to-Play stage 4 clearance criteria based on the VALD ForceDecks jump test?",
+      "Audit CPT 8-minute rule compliance for a 45-minute treatment session."
+    ]
+  });
+});
+
 // Copilot & Azure AI Query Integration Endpoint
 app.post("/api/copilot/query", async (req, res) => {
   const { prompt, actionId, entityContext } = req.body;

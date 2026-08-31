@@ -136,3 +136,19 @@ export const pipelineStagesData: PipelineStage[] = [
     fhirResource: 'CarePlan (Closed) / DiagnosticReport (Final)'
   }
 ];
+
+export const elevenLabsVoiceAgentConfig = {
+  agentId: 'agent_7301khmrgktvecb8chf85h3sb5at',
+  name: 'KinematicOps Ambient Clinical Voice Agent',
+  voiceEngine: 'ElevenLabs Conversational AI + Ultra-Realistic Voice',
+  latency: '<250ms Ultra-Low Latency',
+  model: 'eleven_turbo_v2_5 / Conversational Web',
+  systemGoal: 'Hands-free sports medicine clinical scribe, goniometric ROM extraction, force asymmetry deficit analysis, and CPT billing unit verification for Microsoft Dynamics 365 Dataverse.',
+  suggestedVoiceQueries: [
+    "I'm evaluating Marcus Crowell for 6-week post-op ACL reconstruction. ROM is 0 to 134 degrees. VALD ForceDecks jump asymmetry is 8.4%. Bill 3 units 97110 and 1 unit 97112.",
+    "Summarize the patient's objective quad peak torque (195 Nm) and check if they qualify for Phase 3 lateral agility clearance.",
+    "Audit my CPT 8-minute timed billing units for a 45-minute treatment session.",
+    "Does this hamstring strain athlete meet the 90% sprint baseline threshold?"
+  ]
+};
+

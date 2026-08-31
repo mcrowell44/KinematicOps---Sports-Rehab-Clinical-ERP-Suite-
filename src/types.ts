@@ -121,3 +121,15 @@ export interface WorkspaceFileDef {
   description: string;
   content: string;
 }
+
+// ElevenLabs Conversational Voice Agent
+export interface ElevenLabsAgentConfig {
+  agentId: string;
+  name: string;
+  description: string;
+  latencyMode: string;
+  voiceModel: string;
+  language: string;
+  suggestedPrompts: string[];
+}
+
