@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Background Gradient -->
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#0e1e38" />
+      <stop offset="60%" stop-color="#060b17" />
+      <stop offset="100%" stop-color="#020409" />
+    </radialGradient>
+
+    <!-- Glowing Cyan/Blue Gradients for K Letter -->
+    <linearGradient id="kStemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="40%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+
+    <linearGradient id="kUpperGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7" />
+      <stop offset="50%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#7dd3fc" />
+    </linearGradient>
+
+    <linearGradient id="kLowerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0369a1" />
+      <stop offset="50%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+
+    <!-- Circuit Line Gradient -->
+    <linearGradient id="circuitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1" />
+    </linearGradient>
+
+    <!-- Glow Filter -->
+    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur1" />
+      <feGaussianBlur stdDeviation="16" result="blur2" />
+      <feMerge>
+        <feMergeNode in="blur2" />
+        <feMergeNode in="blur1" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="coreGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" rx="110" fill="url(#bgGlow)" />
+  <rect width="512" height="512" rx="110" fill="none" stroke="#38bdf8" stroke-opacity="0.25" stroke-width="4" />
+
+  <!-- Circuit Grid Lines -->
+  <g stroke="#0284c7" stroke-opacity="0.3" stroke-width="2" fill="none">
+    <path d="M 40 120 L 140 120 L 180 160 L 180 230" />
+    <path d="M 40 380 L 140 380 L 180 340 L 180 280" />
+    <path d="M 470 120 L 370 120 L 330 160 L 330 220" />
+    <path d="M 470 380 L 370 380 L 330 340 L 330 290" />
+    <path d="M 120 40 L 120 100 L 160 140" />
+    <path d="M 390 40 L 390 100 L 350 140" />
+    <path d="M 120 470 L 120 410 L 160 370" />
+    <path d="M 390 470 L 390 410 L 350 370" />
+
+    <!-- Trace lines -->
+    <path d="M 70 200 L 110 200 L 130 220 L 130 290" />
+    <path d="M 440 200 L 400 200 L 380 220 L 380 290" />
+  </g>
+
+  <!-- Glowing Nodes / Dots -->
+  <g fill="#38bdf8">
+    <circle cx="140" cy="120" r="3.5" opacity="0.8" />
+    <circle cx="370" cy="120" r="3.5" opacity="0.8" />
+    <circle cx="140" cy="380" r="3.5" opacity="0.8" />
+    <circle cx="370" cy="380" r="3.5" opacity="0.8" />
+    <circle cx="110" cy="200" r="3" opacity="0.7" />
+    <circle cx="400" cy="200" r="3" opacity="0.7" />
+    <circle cx="160" cy="140" r="3" opacity="0.6" />
+    <circle cx="350" cy="140" r="3" opacity="0.6" />
+    <circle cx="60" cy="256" r="4" opacity="0.7" />
+    <circle cx="452" cy="256" r="4" opacity="0.7" />
+  </g>
+
+  <!-- Ambient Glow Behind K -->
+  <circle cx="256" cy="256" r="140" fill="#0284c7" opacity="0.25" filter="url(#neonGlow)" />
+
+  <!-- Futuristic K Logo Geometry -->
+  <g filter="url(#neonGlow)">
+    <!-- Vertical Left Pillar -->
+    <polygon points="145,105 205,105 205,407 145,407" fill="url(#kStemGrad)" />
+    
+    <!-- Top-Right Diagonal Blade -->
+    <polygon points="215,245 315,105 385,105 275,255" fill="url(#kUpperGrad)" />
+
+    <!-- Bottom-Right Diagonal Wing Blade -->
+    <polygon points="245,225 385,407 315,407 195,260" fill="url(#kLowerGrad)" />
+
+    <!-- High-Tech Inner Facet Accents -->
+    <polygon points="155,115 195,115 195,397 155,397" fill="none" stroke="#e0f2fe" stroke-width="1.5" opacity="0.6" />
+    <polygon points="228,240 318,115 372,115 272,250" fill="none" stroke="#e0f2fe" stroke-width="1.5" opacity="0.7" />
+    <polygon points="252,235 372,397 320,397 210,265" fill="none" stroke="#e0f2fe" stroke-width="1.5" opacity="0.6" />
+  </g>
+
+  <!-- Sparkle Accent in bottom right -->
+  <path d="M 430 430 Q 430 420 440 420 Q 430 420 430 410 Q 430 420 420 420 Q 430 420 430 430" fill="#bae6fd" opacity="0.85" />
+</svg>

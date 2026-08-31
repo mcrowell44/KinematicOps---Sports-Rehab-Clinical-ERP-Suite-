@@ -1,0 +1,39 @@
+name: KinematicOps Production CI/CD
+
+on:
+  push:
+    branches: [main, release/v4.2]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Validate TypeScript Compilation
+        run: npx tsc --noEmit
+
+      - name: Run Linter
+        run: npm run lint
+
+      - name: Generate High-Res Branding & Open Graph Assets
+        run: node scripts/generate-assets.js
+
+      - name: Build Vite Production Assets
+        run: npm run build
+
+      - name: Verify Bundle Health
+        run: test -f dist/index.html && test -f dist/server.cjs

@@ -4,6 +4,7 @@ import HeroSection from './components/HeroSection';
 import PatientToPitchVisualizer from './components/PatientToPitchVisualizer';
 import AmbientScribeSimulator from './components/AmbientScribeSimulator';
 import WearableSyncMatrix from './components/WearableSyncMatrix';
+import DataverseCopilotStudio from './components/DataverseCopilotStudio';
 import RoiCalculator from './components/RoiCalculator';
 import PricingSection from './components/PricingSection';
 import BrandStudio from './components/BrandStudio';
@@ -55,6 +56,9 @@ export default function App() {
 
       {/* WEARABLE & TELEMETRY INTEGRATION MATRIX */}
       <WearableSyncMatrix />
+
+      {/* DATAVERSE TABLES, AZURE AI & COPILOT INTEGRATION HUB */}
+      <DataverseCopilotStudio />
 
       {/* FINANCIAL & CLINIC CAPACITY ROI CALCULATOR */}
       <RoiCalculator

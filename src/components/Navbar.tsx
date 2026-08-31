@@ -25,10 +25,8 @@ export default function Navbar({ onOpenDemo, onOpenBlueprint }: NavbarProps) {
           
           {/* LOGO */}
           <a href="#" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-emerald-400 p-0.5 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform duration-300">
-              <div className="w-full h-full bg-[#080c14] rounded-[10px] flex items-center justify-center">
-                <Activity className="w-5 h-5 text-cyan-400" />
-              </div>
+            <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg shadow-cyan-500/25 group-hover:scale-105 transition-transform duration-300 border border-cyan-500/40 bg-[#060b17] flex items-center justify-center p-0.5">
+              <img src="/favicon.svg" alt="KinematicOps Logo" className="w-full h-full object-contain drop-shadow-[0_0_8px_rgba(56,189,248,0.5)]" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
@@ -47,13 +45,17 @@ export default function Navbar({ onOpenDemo, onOpenBlueprint }: NavbarProps) {
           </a>
 
           {/* DESKTOP NAVIGATION */}
-          <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300">
+          <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-300">
             <a href="#pipeline" className="hover:text-cyan-400 transition-colors">Patient-to-Pitch</a>
             <a href="#ambient-scribe" className="hover:text-cyan-400 transition-colors">Ambient Voice Scribe</a>
-            <a href="#integrations" className="hover:text-cyan-400 transition-colors">Wearables &amp; Telemetry</a>
-            <a href="#roi-calculator" className="hover:text-cyan-400 transition-colors">ROI Simulator</a>
+            <a href="#copilot-dataverse-studio" className="hover:text-cyan-400 text-cyan-300 font-semibold flex items-center gap-1 transition-colors">
+              <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Data &amp; Copilot</span>
+            </a>
+            <a href="#integrations" className="hover:text-cyan-400 transition-colors">Wearables</a>
+            <a href="#roi-calculator" className="hover:text-cyan-400 transition-colors">ROI</a>
             <a href="#pricing" className="hover:text-cyan-400 transition-colors">Pricing</a>
-            <a href="#brand-studio" className="hover:text-cyan-400 transition-colors">Brand Studio</a>
+            <a href="#brand-studio" className="hover:text-cyan-400 transition-colors">Brand</a>
           </nav>
 
           {/* RIGHT ACTION BUTTONS */}

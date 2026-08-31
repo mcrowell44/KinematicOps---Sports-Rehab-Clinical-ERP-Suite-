@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <!-- Background Gradient -->
+    <radialGradient id="ogBg" cx="35%" cy="50%" r="75%">
+      <stop offset="0%" stop-color="#0d1b33" />
+      <stop offset="50%" stop-color="#050a14" />
+      <stop offset="100%" stop-color="#020408" />
+    </radialGradient>
+
+    <linearGradient id="kStemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="40%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+
+    <linearGradient id="kUpperGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7" />
+      <stop offset="50%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#7dd3fc" />
+    </linearGradient>
+
+    <linearGradient id="kLowerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0369a1" />
+      <stop offset="50%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+
+    <!-- Glow Filter -->
+    <filter id="ogGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="subtleGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#ogBg)" />
+
+  <!-- High-Tech Circuit Overlay Grid -->
+  <g stroke="#0284c7" stroke-opacity="0.22" stroke-width="2" fill="none">
+    <path d="M 0 100 L 250 100 L 320 170 L 450 170" />
+    <path d="M 0 260 L 180 260 L 220 300 L 220 460 L 350 460" />
+    <path d="M 0 520 L 300 520 L 360 460 L 500 460" />
+    
+    <path d="M 1200 120 L 950 120 L 900 170 L 750 170" />
+    <path d="M 1200 320 L 1050 320 L 1000 270 L 850 270" />
+    <path d="M 1200 500 L 980 500 L 920 440 L 780 440" />
+
+    <path d="M 220 0 L 220 90 L 280 150" />
+    <path d="M 480 0 L 480 120 L 530 170" />
+    <path d="M 980 0 L 980 110 L 920 170" />
+    <path d="M 680 630 L 680 540 L 740 480" />
+  </g>
+
+  <!-- Glowing Nodes -->
+  <g fill="#38bdf8">
+    <circle cx="250" cy="100" r="4" opacity="0.8" />
+    <circle cx="320" cy="170" r="4" opacity="0.8" />
+    <circle cx="180" cy="260" r="4" opacity="0.7" />
+    <circle cx="360" cy="460" r="4" opacity="0.7" />
+    <circle cx="950" cy="120" r="4" opacity="0.8" />
+    <circle cx="900" cy="170" r="4" opacity="0.8" />
+    <circle cx="1000" cy="270" r="4" opacity="0.7" />
+    <circle cx="980" cy="500" r="4" opacity="0.7" />
+    <circle cx="740" cy="480" r="4" opacity="0.6" />
+  </g>
+
+  <!-- Ambient Light Burst behind Left Graphic -->
+  <circle cx="270" cy="315" r="220" fill="#0284c7" opacity="0.18" filter="url(#ogGlow)" />
+  <circle cx="270" cy="315" r="90" fill="#38bdf8" opacity="0.12" filter="url(#ogGlow)" />
+
+  <!-- Left Side: Iconic Futuristic K Logo from Uploaded Image -->
+  <g transform="translate(130, 130) scale(0.65)" filter="url(#ogGlow)">
+    <!-- Vertical Left Pillar -->
+    <polygon points="145,105 205,105 205,407 145,407" fill="url(#kStemGrad)" />
+    
+    <!-- Top-Right Diagonal Blade -->
+    <polygon points="215,245 315,105 385,105 275,255" fill="url(#kUpperGrad)" />
+
+    <!-- Bottom-Right Diagonal Wing Blade -->
+    <polygon points="245,225 385,407 315,407 195,260" fill="url(#kLowerGrad)" />
+
+    <!-- Crisp highlights -->
+    <polygon points="155,115 195,115 195,397 155,397" fill="none" stroke="#e0f2fe" stroke-width="2" opacity="0.7" />
+    <polygon points="228,240 318,115 372,115 272,250" fill="none" stroke="#e0f2fe" stroke-width="2" opacity="0.8" />
+    <polygon points="252,235 372,397 320,397 210,265" fill="none" stroke="#e0f2fe" stroke-width="2" opacity="0.7" />
+  </g>
+
+  <!-- Vertical Divider with Tech Accents -->
+  <line x1="490" y1="130" x2="490" y2="500" stroke="#0ea5e9" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="8 6" />
+  <circle cx="490" cy="315" r="5" fill="#38bdf8" filter="url(#subtleGlow)" />
+
+  <!-- Right Side: Brand & Product Typography -->
+  <!-- Microsoft Partner Pill -->
+  <g transform="translate(540, 130)">
+    <rect width="320" height="34" rx="17" fill="#0c1d38" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1.5" />
+    <circle cx="22" cy="17" r="4" fill="#38bdf8" filter="url(#subtleGlow)" />
+    <text x="36" y="22" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#38bdf8" letter-spacing="1">OFFICIAL MICROSOFT PARTNER</text>
+  </g>
+
+  <!-- Main Headline Title -->
+  <text x="540" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="46" font-weight="900" fill="#ffffff" letter-spacing="1">
+    KINEMATIC<tspan fill="#38bdf8">OPS</tspan>
+  </text>
+
+  <!-- Powered by Subtitle -->
+  <text x="540" y="260" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="700" fill="#34d399" letter-spacing="0.5">
+    Powered by zapAI.io &amp; Microsoft Dynamics 365
+  </text>
+
+  <!-- Value Proposition Description -->
+  <text x="540" y="315" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="500" fill="#94a3b8">
+    Sports Rehabilitation ERP &amp; Ambient Voice Scribing Suite
+  </text>
+  <text x="540" y="348" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="400" fill="#64748b">
+    Eliminate 2.5 hours of daily PT charting with hands-free clinical capture
+  </text>
+  <text x="540" y="374" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="400" fill="#64748b">
+    and automated CPT billing flows into Microsoft Dataverse.
+  </text>
+
+  <!-- Feature Pills -->
+  <g transform="translate(540, 425)">
+    <!-- Tag 1 -->
+    <rect x="0" y="0" width="165" height="34" rx="8" fill="#081426" stroke="#0284c7" stroke-opacity="0.4" />
+    <text x="14" y="21" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#7dd3fc">✓ Ambient Voice NLP</text>
+
+    <!-- Tag 2 -->
+    <rect x="180" y="0" width="165" height="34" rx="8" fill="#081426" stroke="#0284c7" stroke-opacity="0.4" />
+    <text x="194" y="21" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#7dd3fc">✓ Dynamics 365 Sync</text>
+
+    <!-- Tag 3 -->
+    <rect x="360" y="0" width="170" height="34" rx="8" fill="#081426" stroke="#0284c7" stroke-opacity="0.4" />
+    <text x="374" y="21" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#7dd3fc">✓ Patient-to-Pitch RTP</text>
+  </g>
+
+  <!-- Bottom Accent Line -->
+  <rect x="0" y="624" width="1200" height="6" fill="url(#kUpperGrad)" />
+</svg>
