@@ -1,0 +1,105 @@
+table '_Measures'
+	lineageTag: a0000000-0000-0000-0000-000000000008
+
+	measure 'Athletes in Rehab' = CALCULATE(COUNTROWS(kops_athletemaster), kops_athletemaster[kops_activestatus] IN {100000001, 100000002})
+		formatString: 0
+		lineageTag: b0000000-0000-0000-0000-000000000001
+
+	measure 'Athletes Match-Ready' = CALCULATE(COUNTROWS(kops_athletemaster), kops_athletemaster[kops_activestatus] IN {100000003, 100000004})
+		formatString: 0
+		lineageTag: b0000000-0000-0000-0000-000000000002
+
+	measure 'Avg RTP Index' = AVERAGE(kops_athletemaster[kops_rtpreadinesspct])
+		formatString: 0
+		lineageTag: b0000000-0000-0000-0000-000000000003
+
+	measure 'Encounters' = COUNTROWS(kops_clinicalencounter)
+		formatString: 0
+		lineageTag: b0000000-0000-0000-0000-000000000004
+
+	measure 'Encounters (last 7d)' = CALCULATE([Encounters], kops_clinicalencounter[kops_encounterdate] >= TODAY() - 7)
+		formatString: 0
+		lineageTag: b0000000-0000-0000-0000-000000000005
+
+	measure 'Total Timed Minutes' = SUM(kops_clinicalencounter[kops_totaltimedminutes])
+		formatString: 0
+		lineageTag: b0000000-0000-0000-0000-000000000006
+
+	measure 'CPT Compliance %' = DIVIDE(CALCULATE([Encounters], kops_clinicalencounter[kops_cptcompliant] = TRUE()), [Encounters])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b0000000-0000-0000-0000-000000000007
+
+	measure 'Billed Units' = SUM(kops_cptbillingitem[kops_billedunits])
+		formatString: 0
+		lineageTag: b0000000-0000-0000-0000-000000000008
+
+	measure 'Expected Revenue' = SUMX(kops_cptbillingitem, kops_cptbillingitem[kops_billedunits] * kops_cptbillingitem[kops_unitreimbursement])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: b0000000-0000-0000-0000-000000000009
+
+	measure 'Revenue Paid' = CALCULATE([Expected Revenue], kops_cptbillingitem[kops_claimstatus] = 100000004)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: b0000000-0000-0000-0000-00000000000a
+
+	measure 'Revenue In Flight' = [Expected Revenue] - [Revenue Paid]
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: b0000000-0000-0000-0000-00000000000b
+
+	measure 'Avg Bilateral Asymmetry %' = AVERAGE(kops_biomechanicaltelemetry[kops_bilateralasymmetrypct])
+		formatString: 0.0
+		lineageTag: b0000000-0000-0000-0000-00000000000c
+
+	measure 'Latest Asymmetry %' = ```
+			VAR d = CALCULATE(MAX(kops_biomechanicaltelemetry[kops_testtimestamp]), ALLEXCEPT(kops_biomechanicaltelemetry, kops_athletemaster[kops_athletemasterid]))
+			RETURN
+			CALCULATE(AVERAGE(kops_biomechanicaltelemetry[kops_bilateralasymmetrypct]), kops_biomechanicaltelemetry[kops_testtimestamp] = d)
+			```
+		formatString: 0.0
+		lineageTag: b0000000-0000-0000-0000-00000000000d
+
+	measure 'Stage Gate Pass Rate' = DIVIDE(CALCULATE(COUNTROWS(kops_biomechanicaltelemetry), kops_biomechanicaltelemetry[kops_passclearancethreshold] = TRUE()), COUNTROWS(kops_biomechanicaltelemetry))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b0000000-0000-0000-0000-00000000000e
+
+	measure 'Gate Max Asymmetry %' = ```
+			VAR ph = SELECTEDVALUE(kops_athletemaster[Phase Number])
+			RETURN
+			CALCULATE(MAX(kops_rtpprotocolgate[kops_maxasymmetrypct]), kops_rtpprotocolgate[kops_phasenumber] = ph)
+			```
+		formatString: 0.0
+		lineageTag: b0000000-0000-0000-0000-00000000000f
+
+	measure 'Meets Current Gate' = ```
+			VAR obs = [Latest Asymmetry %]
+			VAR ceil = [Gate Max Asymmetry %]
+			RETURN
+			SWITCH(TRUE(),
+				ISBLANK(obs) || ISBLANK(ceil), "No test",
+				obs <= ceil, "Meets gate",
+				"Deficit " & FORMAT(obs - ceil, "0.0") & " pts")
+			```
+		lineageTag: b0000000-0000-0000-0000-000000000010
+
+	measure 'Avg Recovery Score' = AVERAGE(kops_wearabletelemetry[kops_recoveryscore])
+		formatString: 0
+		lineageTag: b0000000-0000-0000-0000-000000000011
+
+	measure 'Avg Resting HRV' = AVERAGE(kops_wearabletelemetry[kops_dailyhrvrmssd])
+		formatString: 0
+		lineageTag: b0000000-0000-0000-0000-000000000012
+
+	measure 'Player Load (last 7d)' = CALCULATE(SUM(kops_wearabletelemetry[kops_totalplayerloadau]), kops_wearabletelemetry[kops_recordedat] >= TODAY() - 7)
+		formatString: 0
+		lineageTag: b0000000-0000-0000-0000-000000000013
+
+	measure 'High-Speed Running (last 7d, m)' = CALCULATE(SUM(kops_wearabletelemetry[kops_highspeedrunningm]), kops_wearabletelemetry[kops_recordedat] >= TODAY() - 7)
+		formatString: 0
+		lineageTag: b0000000-0000-0000-0000-000000000014
+
+	partition '_Measures' = calculated
+		mode: import
+		source = ```
+				ROW("_", BLANK())
+				```
+
+	annotation PBI_Id = MeasuresTable

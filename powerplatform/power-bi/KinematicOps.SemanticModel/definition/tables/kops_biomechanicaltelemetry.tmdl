@@ -1,0 +1,90 @@
+table kops_biomechanicaltelemetry
+	lineageTag: a0000000-0000-0000-0000-000000000003
+
+	column kops_biomechanicaltelemetryid
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: kops_biomechanicaltelemetryid
+		lineageTag: a0000000-0000-0000-0000-0000000000d0
+
+	column _kops_athlete_value
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: _kops_athlete_value
+		lineageTag: a0000000-0000-0000-0000-0000000000d1
+
+	column _kops_encounter_value
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: _kops_encounter_value
+		lineageTag: a0000000-0000-0000-0000-0000000000d2
+
+	column kops_testtimestamp
+		dataType: dateTime
+		formatString: General Date
+		summarizeBy: none
+		sourceColumn: kops_testtimestamp
+		lineageTag: a0000000-0000-0000-0000-0000000000d3
+
+	column kops_devicehardware
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kops_devicehardware
+		lineageTag: a0000000-0000-0000-0000-0000000000d4
+
+	column kops_testtype
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kops_testtype
+		lineageTag: a0000000-0000-0000-0000-0000000000d5
+
+	column kops_bilateralasymmetrypct
+		dataType: double
+		formatString: 0.0
+		summarizeBy: average
+		sourceColumn: kops_bilateralasymmetrypct
+		lineageTag: a0000000-0000-0000-0000-0000000000d6
+
+	column kops_peakforceleftn
+		dataType: double
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: kops_peakforceleftn
+		lineageTag: a0000000-0000-0000-0000-0000000000d7
+
+	column kops_peakforcerightn
+		dataType: double
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: kops_peakforcerightn
+		lineageTag: a0000000-0000-0000-0000-0000000000d8
+
+	column kops_rsimodified
+		dataType: double
+		formatString: 0.000
+		summarizeBy: average
+		sourceColumn: kops_rsimodified
+		lineageTag: a0000000-0000-0000-0000-0000000000d9
+
+	column kops_passclearancethreshold
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		summarizeBy: none
+		sourceColumn: kops_passclearancethreshold
+		lineageTag: a0000000-0000-0000-0000-0000000000da
+
+	partition kops_biomechanicaltelemetry = m
+		mode: import
+		source = ```
+				let
+					Source = CommonDataService.Database(DataverseEnvironmentUrl, [CreateNavigationProperties=false]),
+					Nav = Source{[Schema="dbo", Item="kops_biomechanicaltelemetry"]}[Data],
+					Sel = Table.SelectColumns(Nav, {"kops_biomechanicaltelemetryid","_kops_athlete_value","_kops_encounter_value","kops_testtimestamp","kops_devicehardware","kops_testtype","kops_bilateralasymmetrypct","kops_peakforceleftn","kops_peakforcerightn","kops_rsimodified","kops_passclearancethreshold"})
+				in
+					Sel
+				```
+
+	annotation PBI_ResultType = Table

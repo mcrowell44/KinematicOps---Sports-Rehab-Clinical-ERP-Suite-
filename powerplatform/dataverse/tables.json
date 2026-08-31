@@ -1,0 +1,203 @@
+{
+  "version": "1.0.0",
+  "publisherPrefix": "kops",
+  "solution": "KinematicOps",
+  "note": "Full Dataverse schema for KinematicOps. 'designName' is the pre-portal name used in the prototype (src/data/tableSchemaData.ts); 'logicalName' is what Dataverse actually creates (no extra underscores). Every downstream artifact uses logicalName. Types use Dataverse maker-portal terminology.",
+  "globalChoices": [
+    {
+      "logicalName": "kops_rtpstage",
+      "displayName": "RTP Stage",
+      "options": [
+        { "value": 100000001, "label": "Phase 1: Acute Management" },
+        { "value": 100000002, "label": "Phase 2: Sub-Acute Rehab" },
+        { "value": 100000003, "label": "Phase 3: Dynamic Load" },
+        { "value": 100000004, "label": "Phase 4: Sport-Specific Drills" },
+        { "value": 100000005, "label": "Phase 5: Pitch Clearance" }
+      ]
+    },
+    {
+      "logicalName": "kops_activestatus",
+      "displayName": "Athlete Status",
+      "options": [
+        { "value": 100000001, "label": "Active Rehab" },
+        { "value": 100000002, "label": "Sub-Acute" },
+        { "value": 100000003, "label": "Cleared for Match" },
+        { "value": 100000004, "label": "Full Cleared" },
+        { "value": 100000005, "label": "Maintenance" }
+      ]
+    },
+    {
+      "logicalName": "kops_clearancestatus",
+      "displayName": "Clearance Status",
+      "options": [
+        { "value": 100000001, "label": "Approved for Stage Progression" },
+        { "value": 100000002, "label": "Conditional" },
+        { "value": 100000003, "label": "Stage Gate Pending" },
+        { "value": 100000004, "label": "Cleared for Match" }
+      ]
+    },
+    {
+      "logicalName": "kops_modifier",
+      "displayName": "CPT Modifier",
+      "options": [
+        { "value": 100000001, "label": "GP" },
+        { "value": 100000002, "label": "59" },
+        { "value": 100000003, "label": "GO" },
+        { "value": 100000004, "label": "95" }
+      ]
+    },
+    {
+      "logicalName": "kops_claimstatus",
+      "displayName": "Claim Status",
+      "options": [
+        { "value": 100000001, "label": "Auto-Validated" },
+        { "value": 100000002, "label": "Synced to EHR" },
+        { "value": 100000003, "label": "Submitted" },
+        { "value": 100000004, "label": "Paid" },
+        { "value": 100000005, "label": "Denied" }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "designName": "kops_athlete_master",
+      "logicalName": "kops_athletemaster",
+      "displayName": "Athlete",
+      "displayCollectionName": "Athletes",
+      "description": "Master demographic, athletic baseline, primary sport/position, and injury history. FHIR: Patient / Coverage.",
+      "ownership": "User or team",
+      "primaryColumn": { "logicalName": "kops_fullname", "displayName": "Full Name", "type": "Text", "maxLength": 150, "description": "Patient / athlete legal name. FHIR: Patient.name.text" },
+      "columns": [
+        { "logicalName": "kops_sportdiscipline", "displayName": "Sport & Position", "type": "Text", "maxLength": 100, "required": "Business required", "description": "Sporting code and positional demands." },
+        { "logicalName": "kops_organization", "displayName": "Club / Team Affiliation", "type": "Text", "maxLength": 150, "required": "Business required", "description": "Professional or collegiate organization. FHIR: Patient.managingOrganization" },
+        { "logicalName": "kops_currentstage", "displayName": "Active RTP Stage", "type": "Choice", "choice": "kops_rtpstage", "required": "Business required", "description": "Current Return-to-Play phase (1-5)." },
+        { "logicalName": "kops_primarydx", "displayName": "Primary Diagnosis", "type": "Text", "maxLength": 250, "required": "Business required", "description": "ICD-10 code + descriptive label. FHIR: Condition.code" },
+        { "logicalName": "kops_injurydate", "displayName": "Date of Injury / Post-Op", "type": "DateOnly", "required": "Business required", "description": "Index injury or surgical procedure date. FHIR: Condition.onsetDateTime" },
+        { "logicalName": "kops_assignedclinician", "displayName": "Lead Physical Therapist", "type": "Text", "maxLength": 150, "description": "Assigned PT / ATC provider. FHIR: Practitioner.name. (v2: convert to Lookup > User.)" },
+        { "logicalName": "kops_rtpreadinesspct", "displayName": "RTP Index (%)", "type": "WholeNumber", "min": 0, "max": 100, "description": "Composite readiness index score 0-100." },
+        { "logicalName": "kops_activestatus", "displayName": "Status", "type": "Choice", "choice": "kops_activestatus", "defaultLabel": "Active Rehab", "description": "Active Rehab / Sub-Acute / Cleared for Match / Full Cleared / Maintenance." }
+      ]
+    },
+    {
+      "designName": "kops_rtp_protocol_gate",
+      "logicalName": "kops_rtpprotocolgate",
+      "displayName": "RTP Protocol Gate",
+      "displayCollectionName": "RTP Protocol Gates",
+      "description": "Reference/config table: one row per Return-to-Play phase with its clearance-gate thresholds. Seeded from clinical-rules.json rtpProtocol.phases. Referenced by the RTP Triage copilot topic and the RTP stage-gate flow.",
+      "ownership": "Organization",
+      "primaryColumn": { "logicalName": "kops_gatename", "displayName": "Gate Name", "type": "Text", "maxLength": 60, "description": "e.g. 'Phase 3: Dynamic Load'." },
+      "columns": [
+        { "logicalName": "kops_phasenumber", "displayName": "Phase Number", "type": "WholeNumber", "min": 1, "max": 5, "required": "Business required" },
+        { "logicalName": "kops_phasecode", "displayName": "Phase Code", "type": "Text", "maxLength": 40, "description": "e.g. PHASE3_DYNAMIC." },
+        { "logicalName": "kops_subtitle", "displayName": "Subtitle", "type": "Text", "maxLength": 120 },
+        { "logicalName": "kops_focus", "displayName": "Clinical Focus", "type": "TextArea", "maxLength": 500 },
+        { "logicalName": "kops_targetrtpindex", "displayName": "Target RTP Index", "type": "WholeNumber", "min": 0, "max": 100 },
+        { "logicalName": "kops_maxasymmetrypct", "displayName": "Max Asymmetry (%)", "type": "Decimal", "precision": 2, "min": 0, "max": 100, "description": "Bilateral force deficit ceiling to pass this gate." },
+        { "logicalName": "kops_minromflexiondeg", "displayName": "Min ROM Flexion (deg)", "type": "WholeNumber", "min": 0, "max": 180 },
+        { "logicalName": "kops_minrsimodified", "displayName": "Min RSI Modified", "type": "Decimal", "precision": 3, "min": 0, "max": 5, "description": "Nullable — leave blank for phases 1-2." },
+        { "logicalName": "kops_minaclrsiscore", "displayName": "Min ACL-RSI Score", "type": "WholeNumber", "min": 0, "max": 100, "description": "Nullable — psychological readiness, phases 4-5." },
+        { "logicalName": "kops_requiresmdsignoff", "displayName": "Requires MD Sign-off", "type": "YesNo", "defaultValue": false },
+        { "logicalName": "kops_fhirresource", "displayName": "FHIR Resource", "type": "Text", "maxLength": 120 }
+      ]
+    },
+    {
+      "designName": "kops_clinical_encounter",
+      "logicalName": "kops_clinicalencounter",
+      "displayName": "Clinical Encounter",
+      "displayCollectionName": "Clinical Encounters",
+      "description": "Encounter documentation: ambient voice transcript, AI-synthesised SOAP note, parsed metrics, CPT summary. FHIR: Encounter / DocumentReference / DiagnosticReport.",
+      "ownership": "User or team",
+      "primaryColumn": { "logicalName": "kops_encountername", "displayName": "Encounter ID", "type": "Autonumber", "format": "ENC-{SEQNUM:00000}", "description": "Auto-generated. FHIR: Encounter.id" },
+      "columns": [
+        { "logicalName": "kops_athlete", "displayName": "Athlete", "type": "Lookup", "target": "kops_athletemaster", "required": "Business required", "description": "Parent athlete. FHIR: Encounter.subject" },
+        { "logicalName": "kops_encounterdate", "displayName": "Encounter Date/Time", "type": "DateTime", "required": "Business required", "description": "FHIR: Encounter.period.start" },
+        { "logicalName": "kops_protocolphase", "displayName": "Protocol Stage", "type": "Choice", "choice": "kops_rtpstage", "description": "RTP phase at time of visit." },
+        { "logicalName": "kops_transcript", "displayName": "Raw Voice Transcript", "type": "TextArea", "maxLength": 100000, "description": "Verbatim clinician dictation captured by the ambient scribe." },
+        { "logicalName": "kops_soapsubjective", "displayName": "Subjective (S)", "type": "TextArea", "maxLength": 20000, "description": "History, symptoms, VAS pain index." },
+        { "logicalName": "kops_soapobjective", "displayName": "Objective (O)", "type": "TextArea", "maxLength": 20000, "description": "Goniometric ROM, dynamometry, asymmetry, special tests." },
+        { "logicalName": "kops_soapassessment", "displayName": "Assessment (A)", "type": "TextArea", "maxLength": 20000, "description": "Clinical reasoning, tissue tolerance." },
+        { "logicalName": "kops_soapplan", "displayName": "Plan (P)", "type": "TextArea", "maxLength": 20000, "description": "Interventions, loading parameters, next session." },
+        { "logicalName": "kops_icd10", "displayName": "ICD-10 Suggestion", "type": "Text", "maxLength": 250, "description": "AI-suggested primary diagnosis code + label." },
+        { "logicalName": "kops_asymmetrypct", "displayName": "Asymmetry % (parsed)", "type": "Decimal", "precision": 2, "min": 0, "max": 100 },
+        { "logicalName": "kops_romdegrees", "displayName": "ROM (parsed)", "type": "Text", "maxLength": 30 },
+        { "logicalName": "kops_rtpscore", "displayName": "RTP Score at Visit", "type": "WholeNumber", "min": 0, "max": 100 },
+        { "logicalName": "kops_clearancestatus", "displayName": "Clearance Status", "type": "Choice", "choice": "kops_clearancestatus" },
+        { "logicalName": "kops_totaltimedminutes", "displayName": "Total Timed Minutes", "type": "WholeNumber", "min": 0, "max": 240, "description": "Sum of timed-code minutes — input to the 8-minute-rule audit." },
+        { "logicalName": "kops_totalcptunits", "displayName": "CPT Units Billed", "type": "WholeNumber", "min": 0, "max": 24, "defaultValue": 4 },
+        { "logicalName": "kops_cptcompliant", "displayName": "CPT 8-Minute Compliant", "type": "YesNo", "defaultValue": false, "description": "Set by the CPT auto-billing flow." },
+        { "logicalName": "kops_scribemodelsource", "displayName": "AI Engine Source", "type": "Text", "maxLength": 100, "defaultValue": "Copilot Studio / Azure OpenAI gpt-4o", "description": "Which model/engine produced the SOAP note." },
+        { "logicalName": "kops_powerautomatesynced", "displayName": "Billing Flow Synced", "type": "YesNo", "defaultValue": false }
+      ]
+    },
+    {
+      "designName": "kops_biomechanical_telemetry",
+      "logicalName": "kops_biomechanicaltelemetry",
+      "displayName": "Biomechanical Telemetry",
+      "displayCollectionName": "Biomechanical Telemetry",
+      "description": "Force-plate (VALD ForceDecks, NordBord), isokinetic dynamometry, and kinematic test results. FHIR: Observation (biomechanical measurement).",
+      "ownership": "User or team",
+      "primaryColumn": { "logicalName": "kops_testname", "displayName": "Telemetry ID", "type": "Autonumber", "format": "TEL-{SEQNUM:00000}", "description": "FHIR: Observation.id" },
+      "columns": [
+        { "logicalName": "kops_athlete", "displayName": "Athlete", "type": "Lookup", "target": "kops_athletemaster", "required": "Business required", "description": "FHIR: Observation.subject" },
+        { "logicalName": "kops_encounter", "displayName": "Encounter", "type": "Lookup", "target": "kops_clinicalencounter", "description": "Optional link to the visit this test was taken during." },
+        { "logicalName": "kops_testtimestamp", "displayName": "Test Timestamp", "type": "DateTime", "required": "Business required" },
+        { "logicalName": "kops_devicehardware", "displayName": "Hardware System", "type": "Text", "maxLength": 100, "description": "VALD ForceDecks / NordBord / Humac NORM." },
+        { "logicalName": "kops_testtype", "displayName": "Test Protocol", "type": "Text", "maxLength": 100, "description": "CMJ / SLDJ / Nordic eccentric / etc." },
+        { "logicalName": "kops_bilateralasymmetrypct", "displayName": "Asymmetry Deficit (%)", "type": "Decimal", "precision": 2, "min": 0, "max": 100, "required": "Business required" },
+        { "logicalName": "kops_peakforceleftn", "displayName": "Peak Force Left (N)", "type": "Decimal", "precision": 2, "min": 0, "max": 10000 },
+        { "logicalName": "kops_peakforcerightn", "displayName": "Peak Force Right (N)", "type": "Decimal", "precision": 2, "min": 0, "max": 10000 },
+        { "logicalName": "kops_rsimodified", "displayName": "RSI Modified", "type": "Decimal", "precision": 3, "min": 0, "max": 5 },
+        { "logicalName": "kops_passclearancethreshold", "displayName": "Stage Gate Status", "type": "YesNo", "defaultValue": false, "description": "Meets stage criteria (typically < 10% asymmetry)." }
+      ]
+    },
+    {
+      "designName": "kops_cpt_billing_item",
+      "logicalName": "kops_cptbillingitem",
+      "displayName": "CPT Billing Item",
+      "displayCollectionName": "CPT Billing Items",
+      "description": "Auto-coded 15-minute CPT billing line, 8-minute-rule unit calculation, ICD-10 justification. FHIR: Claim / ChargeItem.",
+      "ownership": "User or team",
+      "primaryColumn": { "logicalName": "kops_billingname", "displayName": "Billing Line", "type": "Autonumber", "format": "BILL-{SEQNUM:00000}", "description": "FHIR: ChargeItem.id" },
+      "columns": [
+        { "logicalName": "kops_encounter", "displayName": "Encounter", "type": "Lookup", "target": "kops_clinicalencounter", "required": "Business required", "description": "FHIR: ChargeItem.context" },
+        { "logicalName": "kops_cptcode", "displayName": "CPT Code", "type": "Text", "maxLength": 10, "required": "Business required", "description": "97110, 97112, 97116, 97140, 97530, 97535." },
+        { "logicalName": "kops_cptdescription", "displayName": "Service Description", "type": "Text", "maxLength": 250, "description": "Official CMS physical-medicine description." },
+        { "logicalName": "kops_billedunits", "displayName": "Units (15-min)", "type": "WholeNumber", "min": 1, "max": 12, "required": "Business required", "description": "Timed units under the 8-minute rule." },
+        { "logicalName": "kops_modifiercode", "displayName": "Modifier", "type": "Choice", "choice": "kops_modifier", "defaultLabel": "GP" },
+        { "logicalName": "kops_unitreimbursement", "displayName": "Fee Schedule ($/unit)", "type": "Currency", "description": "Expected payer reimbursement per unit (modelling placeholder)." },
+        { "logicalName": "kops_totallineamount", "displayName": "Line Amount ($)", "type": "Rollup", "rollup": "SUM is not applicable; use a Calculated column: kops_billedunits * kops_unitreimbursement", "fallbackType": "Calculated", "description": "billed units x unit reimbursement." },
+        { "logicalName": "kops_claimstatus", "displayName": "Submission Status", "type": "Choice", "choice": "kops_claimstatus", "defaultLabel": "Auto-Validated" }
+      ]
+    },
+    {
+      "designName": "kops_wearable_telemetry",
+      "logicalName": "kops_wearabletelemetry",
+      "displayName": "Wearable Telemetry",
+      "displayCollectionName": "Wearable Telemetry",
+      "description": "Catapult GPS, STATSports, Whoop, Oura, Apple Health continuous biometric/load stream. FHIR: Observation (continuous biometrics / GPS).",
+      "ownership": "User or team",
+      "primaryColumn": { "logicalName": "kops_streamname", "displayName": "Stream ID", "type": "Autonumber", "format": "STR-{SEQNUM:00000}", "description": "FHIR: Observation.id" },
+      "columns": [
+        { "logicalName": "kops_athlete", "displayName": "Athlete", "type": "Lookup", "target": "kops_athletemaster", "required": "Business required", "description": "FHIR: Observation.subject" },
+        { "logicalName": "kops_recordedat", "displayName": "Recorded At", "type": "DateTime", "required": "Business required" },
+        { "logicalName": "kops_sourceplatform", "displayName": "Wearable Platform", "type": "Text", "maxLength": 100, "description": "Whoop 4.0 / Catapult Vector / Oura Gen3 / Apple Health." },
+        { "logicalName": "kops_dailyhrvrmssd", "displayName": "Resting HRV (ms)", "type": "WholeNumber", "min": 0, "max": 300 },
+        { "logicalName": "kops_sleepperformancepct", "displayName": "Sleep Performance (%)", "type": "WholeNumber", "min": 0, "max": 100 },
+        { "logicalName": "kops_totalplayerloadau", "displayName": "Player Load (AU)", "type": "Decimal", "precision": 2, "min": 0, "max": 5000 },
+        { "logicalName": "kops_highspeedrunningm", "displayName": "High-Speed Dist (m)", "type": "Decimal", "precision": 2, "min": 0, "max": 20000 },
+        { "logicalName": "kops_recoveryscore", "displayName": "Recovery Score (%)", "type": "WholeNumber", "min": 0, "max": 100 }
+      ]
+    }
+  ],
+  "relationships": [
+    { "type": "1:N", "parent": "kops_athletemaster", "child": "kops_clinicalencounter", "lookup": "kops_athlete", "behavior": "Parental (cascade delete)" },
+    { "type": "1:N", "parent": "kops_athletemaster", "child": "kops_biomechanicaltelemetry", "lookup": "kops_athlete", "behavior": "Parental (cascade delete)" },
+    { "type": "1:N", "parent": "kops_athletemaster", "child": "kops_wearabletelemetry", "lookup": "kops_athlete", "behavior": "Parental (cascade delete)" },
+    { "type": "1:N", "parent": "kops_clinicalencounter", "child": "kops_cptbillingitem", "lookup": "kops_encounter", "behavior": "Parental (cascade delete)" },
+    { "type": "1:N", "parent": "kops_clinicalencounter", "child": "kops_biomechanicaltelemetry", "lookup": "kops_encounter", "behavior": "Referential (remove link)" }
+  ],
+  "alternateKeys": [
+    { "table": "kops_athletemaster", "name": "kops_athlete_altkey", "columns": ["kops_fullname", "kops_organization"], "purpose": "Upsert target for data imports and flow CreateOrUpdate." },
+    { "table": "kops_clinicalencounter", "name": "kops_encounter_altkey", "columns": ["kops_athlete", "kops_encounterdate"], "purpose": "Lets child imports (CPT billing, biomech) resolve the kops_encounter lookup by (athlete, date) instead of the autonumber primary." }
+  ]
+}

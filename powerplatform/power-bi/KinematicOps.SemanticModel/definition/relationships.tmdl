@@ -1,0 +1,30 @@
+relationship enc_athlete
+	fromColumn: kops_clinicalencounter._kops_athlete_value
+	toColumn: kops_athletemaster.kops_athletemasterid
+	crossFilteringBehavior: oneDirection
+
+relationship biomech_athlete
+	fromColumn: kops_biomechanicaltelemetry._kops_athlete_value
+	toColumn: kops_athletemaster.kops_athletemasterid
+	crossFilteringBehavior: oneDirection
+
+relationship biomech_encounter
+	isActive: false
+	fromColumn: kops_biomechanicaltelemetry._kops_encounter_value
+	toColumn: kops_clinicalencounter.kops_clinicalencounterid
+	crossFilteringBehavior: oneDirection
+
+relationship wearable_athlete
+	fromColumn: kops_wearabletelemetry._kops_athlete_value
+	toColumn: kops_athletemaster.kops_athletemasterid
+	crossFilteringBehavior: oneDirection
+
+relationship cpt_encounter
+	fromColumn: kops_cptbillingitem._kops_encounter_value
+	toColumn: kops_clinicalencounter.kops_clinicalencounterid
+	crossFilteringBehavior: oneDirection
+
+relationship date_encounter
+	fromColumn: kops_clinicalencounter.Encounter Date
+	toColumn: DateTable.Date
+	crossFilteringBehavior: oneDirection

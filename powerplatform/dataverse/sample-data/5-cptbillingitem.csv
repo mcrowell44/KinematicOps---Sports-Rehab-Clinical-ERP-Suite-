@@ -1,0 +1,7 @@
+EncounterAthlete,EncounterOrganization,EncounterDate,kops_cptcode,kops_cptdescription,kops_billedunits,kops_modifiercode,kops_unitreimbursement,kops_claimstatus
+"Marcus Crowell","Metro North Elite FC",2026-08-25T09:30:00,"97110","Therapeutic Exercise (kinetic-chain strength & agility)",3,"GP",44.50,"Auto-Validated"
+"Marcus Crowell","Metro North Elite FC",2026-08-25T09:30:00,"97112","Neuromuscular Re-education (dynamic stability & deceleration)",1,"GP",48.00,"Auto-Validated"
+"Elena Rostova","Lonestar Athletics Club",2026-08-24T14:15:00,"97110","Therapeutic Exercise (kinetic-chain strength & agility)",2,"GP",44.50,"Auto-Validated"
+"Elena Rostova","Lonestar Athletics Club",2026-08-24T14:15:00,"97530","Therapeutic Activities (sport-specific high-velocity loading)",2,"GP",52.20,"Auto-Validated"
+"Jackson Vance","Round Rock Express",2026-08-23T11:00:00,"97112","Neuromuscular Re-education (dynamic stability & deceleration)",2,"GP",48.00,"Auto-Validated"
+"Jackson Vance","Round Rock Express",2026-08-23T11:00:00,"97140","Manual Therapy Techniques (soft tissue & joint mobilization)",1,"59",40.00,"Auto-Validated"

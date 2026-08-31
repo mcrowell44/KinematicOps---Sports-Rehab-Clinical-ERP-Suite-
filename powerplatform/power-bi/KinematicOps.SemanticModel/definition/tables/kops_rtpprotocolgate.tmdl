@@ -1,0 +1,70 @@
+table kops_rtpprotocolgate
+	lineageTag: a0000000-0000-0000-0000-000000000006
+
+	column kops_rtpprotocolgateid
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: kops_rtpprotocolgateid
+		lineageTag: a0000000-0000-0000-0000-0000000006b0
+
+	column kops_gatename
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kops_gatename
+		lineageTag: a0000000-0000-0000-0000-0000000006b1
+
+	column kops_phasenumber
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: kops_phasenumber
+		lineageTag: a0000000-0000-0000-0000-0000000006b2
+
+	column kops_targetrtpindex
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: kops_targetrtpindex
+		lineageTag: a0000000-0000-0000-0000-0000000006b3
+
+	column kops_maxasymmetrypct
+		dataType: double
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: kops_maxasymmetrypct
+		lineageTag: a0000000-0000-0000-0000-0000000006b4
+
+	column kops_minromflexiondeg
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: kops_minromflexiondeg
+		lineageTag: a0000000-0000-0000-0000-0000000006b5
+
+	column kops_minrsimodified
+		dataType: double
+		formatString: 0.000
+		summarizeBy: none
+		sourceColumn: kops_minrsimodified
+		lineageTag: a0000000-0000-0000-0000-0000000006b6
+
+	column kops_requiresmdsignoff
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		summarizeBy: none
+		sourceColumn: kops_requiresmdsignoff
+		lineageTag: a0000000-0000-0000-0000-0000000006b7
+
+	partition kops_rtpprotocolgate = m
+		mode: import
+		source = ```
+				let
+					Source = CommonDataService.Database(DataverseEnvironmentUrl, [CreateNavigationProperties=false]),
+					Nav = Source{[Schema="dbo", Item="kops_rtpprotocolgate"]}[Data],
+					Sel = Table.SelectColumns(Nav, {"kops_rtpprotocolgateid","kops_gatename","kops_phasenumber","kops_targetrtpindex","kops_maxasymmetrypct","kops_minromflexiondeg","kops_minrsimodified","kops_requiresmdsignoff"})
+				in
+					Sel
+				```
+
+	annotation PBI_ResultType = Table

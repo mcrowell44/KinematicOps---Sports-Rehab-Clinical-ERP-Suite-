@@ -1,0 +1,115 @@
+table kops_athletemaster
+	lineageTag: a0000000-0000-0000-0000-000000000001
+
+	column kops_athletemasterid
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: kops_athletemasterid
+		lineageTag: a0000000-0000-0000-0000-0000000000a0
+
+	column kops_fullname
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kops_fullname
+		lineageTag: a0000000-0000-0000-0000-0000000000a1
+		annotation SummarizationSetBy = Automatic
+
+	column kops_sportdiscipline
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kops_sportdiscipline
+		lineageTag: a0000000-0000-0000-0000-0000000000a2
+
+	column kops_organization
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kops_organization
+		lineageTag: a0000000-0000-0000-0000-0000000000a3
+
+	column kops_currentstage
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: kops_currentstage
+		lineageTag: a0000000-0000-0000-0000-0000000000a4
+
+	column kops_primarydx
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kops_primarydx
+		lineageTag: a0000000-0000-0000-0000-0000000000a5
+
+	column kops_injurydate
+		dataType: dateTime
+		formatString: Long Date
+		summarizeBy: none
+		sourceColumn: kops_injurydate
+		lineageTag: a0000000-0000-0000-0000-0000000000a6
+
+	column kops_assignedclinician
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kops_assignedclinician
+		lineageTag: a0000000-0000-0000-0000-0000000000a7
+
+	column kops_rtpreadinesspct
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: kops_rtpreadinesspct
+		lineageTag: a0000000-0000-0000-0000-0000000000a8
+
+	column kops_activestatus
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: kops_activestatus
+		lineageTag: a0000000-0000-0000-0000-0000000000a9
+
+	column 'Phase Number' = INT([kops_currentstage]) - 100000000
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		lineageTag: a0000000-0000-0000-0000-0000000000b0
+
+	column 'Current Stage' = ```
+			SWITCH([kops_currentstage],
+				100000001, "Phase 1: Acute Management",
+				100000002, "Phase 2: Sub-Acute Rehab",
+				100000003, "Phase 3: Dynamic Load",
+				100000004, "Phase 4: Sport-Specific Drills",
+				100000005, "Phase 5: Pitch Clearance",
+				"Unspecified")
+			```
+		dataType: string
+		summarizeBy: none
+		lineageTag: a0000000-0000-0000-0000-0000000000b1
+
+	column 'Status' = ```
+			SWITCH([kops_activestatus],
+				100000001, "Active Rehab",
+				100000002, "Sub-Acute",
+				100000003, "Cleared for Match",
+				100000004, "Full Cleared",
+				100000005, "Maintenance",
+				"Unknown")
+			```
+		dataType: string
+		summarizeBy: none
+		lineageTag: a0000000-0000-0000-0000-0000000000b2
+
+	partition kops_athletemaster = m
+		mode: import
+		source = ```
+				let
+					Source = CommonDataService.Database(DataverseEnvironmentUrl, [CreateNavigationProperties=false]),
+					Nav = Source{[Schema="dbo", Item="kops_athletemaster"]}[Data],
+					Sel = Table.SelectColumns(Nav, {"kops_athletemasterid","kops_fullname","kops_sportdiscipline","kops_organization","kops_currentstage","kops_primarydx","kops_injurydate","kops_assignedclinician","kops_rtpreadinesspct","kops_activestatus"})
+				in
+					Sel
+				```
+
+	annotation PBI_ResultType = Table
