@@ -1,0 +1,77 @@
+table kops_wearabletelemetry
+	lineageTag: a0000000-0000-0000-0000-000000000005
+
+	column kops_wearabletelemetryid
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: kops_wearabletelemetryid
+		lineageTag: a0000000-0000-0000-0000-0000000000f0
+
+	column _kops_athlete_value
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: _kops_athlete_value
+		lineageTag: a0000000-0000-0000-0000-0000000000f1
+
+	column kops_recordedat
+		dataType: dateTime
+		formatString: General Date
+		summarizeBy: none
+		sourceColumn: kops_recordedat
+		lineageTag: a0000000-0000-0000-0000-0000000000f2
+
+	column kops_sourceplatform
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kops_sourceplatform
+		lineageTag: a0000000-0000-0000-0000-0000000000f3
+
+	column kops_dailyhrvrmssd
+		dataType: int64
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: kops_dailyhrvrmssd
+		lineageTag: a0000000-0000-0000-0000-0000000000f4
+
+	column kops_sleepperformancepct
+		dataType: int64
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: kops_sleepperformancepct
+		lineageTag: a0000000-0000-0000-0000-0000000000f5
+
+	column kops_totalplayerloadau
+		dataType: double
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: kops_totalplayerloadau
+		lineageTag: a0000000-0000-0000-0000-0000000000f6
+
+	column kops_highspeedrunningm
+		dataType: double
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: kops_highspeedrunningm
+		lineageTag: a0000000-0000-0000-0000-0000000000f7
+
+	column kops_recoveryscore
+		dataType: int64
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: kops_recoveryscore
+		lineageTag: a0000000-0000-0000-0000-0000000000f8
+
+	partition kops_wearabletelemetry = m
+		mode: import
+		source = ```
+				let
+					Source = CommonDataService.Database(DataverseEnvironmentUrl, [CreateNavigationProperties=false]),
+					Nav = Source{[Schema="dbo", Item="kops_wearabletelemetry"]}[Data],
+					Sel = Table.SelectColumns(Nav, {"kops_wearabletelemetryid","_kops_athlete_value","kops_recordedat","kops_sourceplatform","kops_dailyhrvrmssd","kops_sleepperformancepct","kops_totalplayerloadau","kops_highspeedrunningm","kops_recoveryscore"})
+				in
+					Sel
+				```
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.0.0",
+  "description": "KinematicOps single source of truth for CPT billing, ICD-10 suggestion, and Return-to-Play (RTP) stage-gate logic. Ported from repo-root server.ts (clinical fallback engine) and src/data/clinicalData.ts. Consumed by: Copilot Studio prompts, Power Automate flows, Power BI DAX, and the model-driven app business rules.",
+  "cms8MinuteRule": {
+    "citation": "CMS Medicare Part B, timed physical-medicine codes billed in 15-minute units.",
+    "appliesToCptCodes": ["97110", "97112", "97116", "97140", "97530", "97535", "97542"],
+    "unitThresholdsMinutes": [
+      { "units": 1, "minInclusive": 8,  "maxInclusive": 22 },
+      { "units": 2, "minInclusive": 23, "maxInclusive": 37 },
+      { "units": 3, "minInclusive": 38, "maxInclusive": 52 },
+      { "units": 4, "minInclusive": 53, "maxInclusive": 67 },
+      { "units": 5, "minInclusive": 68, "maxInclusive": 82 },
+      { "units": 6, "minInclusive": 83, "maxInclusive": 97 }
+    ],
+    "rule": "Total billable timed units for the visit = the unit row whose [min,max] window contains the summed timed minutes across all timed codes. Distribute units to individual codes by their share of timed minutes; remainders of >= 8 minutes for a single code may add one unit for that code.",
+    "modifierRequired": "GP",
+    "otherModifiers": {
+      "59": "Distinct procedural service (e.g. 97140 with 97530 same visit)",
+      "GO": "Services under an outpatient occupational therapy plan of care",
+      "95": "Synchronous telehealth"
+    }
+  },
+  "cptCatalog": [
+    { "code": "97110", "description": "Therapeutic Exercise (kinetic-chain strength & agility)", "defaultUnits": 3, "unitReimbursementUsd": 44.50, "timed": true, "triggerKeywords": ["97110", "therapeutic exercise", "strength", "agility"] },
+    { "code": "97112", "description": "Neuromuscular Re-education (dynamic stability & deceleration)", "defaultUnits": 1, "unitReimbursementUsd": 48.00, "timed": true, "triggerKeywords": ["97112", "neuromuscular", "proprioception", "balance"] },
+    { "code": "97116", "description": "Gait Training", "defaultUnits": 1, "unitReimbursementUsd": 41.00, "timed": true, "triggerKeywords": ["97116", "gait training", "gait"] },
+    { "code": "97140", "description": "Manual Therapy Techniques (soft tissue & joint mobilization)", "defaultUnits": 1, "unitReimbursementUsd": 40.00, "timed": true, "triggerKeywords": ["97140", "manual therapy", "joint mobilization", "soft tissue"] },
+    { "code": "97530", "description": "Therapeutic Activities (sport-specific high-velocity loading)", "defaultUnits": 2, "unitReimbursementUsd": 52.20, "timed": true, "triggerKeywords": ["97530", "sport-specific", "high-speed", "therapeutic activities"] },
+    { "code": "97535", "description": "Self-care / Home Management Training", "defaultUnits": 1, "unitReimbursementUsd": 43.00, "timed": true, "triggerKeywords": ["97535", "self-care", "home management", "hep training"] }
+  ],
+  "cptFallbackWhenNoneDetected": [
+    { "code": "97110", "units": 3 },
+    { "code": "97112", "units": 1 }
+  ],
+  "icd10KeywordMap": [
+    { "keywords": ["acl", "cruciate"], "code": "M23.51", "label": "Chronic instability of right knee, following anterior cruciate ligament rupture" },
+    { "keywords": ["hamstring", "biceps femoris"], "code": "S76.311A", "label": "Strain of muscle/fascia/tendon of posterior muscle group at thigh level, right thigh, initial encounter" },
+    { "keywords": ["rotator cuff", "shoulder", "labrum", "supraspinatus"], "code": "M75.121", "label": "Complete rotator cuff tear/rupture of right shoulder, not specified as traumatic" },
+    { "keywords": ["ankle", "syndesmosis", "sprain"], "code": "S93.401A", "label": "Sprain of unspecified ligament of right ankle, initial encounter" },
+    { "keywords": ["meniscus"], "code": "M23.22", "label": "Derangement of meniscus due to old tear or injury, right knee" },
+    { "keywords": ["glenohumeral", "dislocation"], "code": "S43.004A", "label": "Unspecified dislocation of right shoulder joint, initial encounter" }
+  ],
+  "icd10Default": { "code": "M23.22", "label": "Derangement of meniscus due to old tear or injury, right knee" },
+  "metricExtraction": {
+    "romRegex": ["(\\d+)\\s*(?:degrees|deg|\\u00b0)", "(\\d+\\s*cm\\s*(?:wblt|knee-to-wall))"],
+    "asymmetryRegex": ["(\\d+(?:\\.\\d+)?)\\s*%"],
+    "torqueRegex": ["(\\d+(?:\\.\\d+)?\\s*(?:Nm|N\\b|ft-lbs|ratio|ER\\/IR))"],
+    "painRegex": ["(\\d+\\s*\\/\\s*10)"],
+    "defaults": { "rom": "134°", "asymmetry": "8.4%", "torque": "195 Nm", "pain": "1-2/10" }
+  },
+  "rtpProtocol": {
+    "clearanceGateAsymmetryMaxPct": 10.0,
+    "note": "Bilateral force deficit on VALD ForceDecks CMJ must be < 10% before Phase 4 clearance. Each phase also has its own gate thresholds below.",
+    "phases": [
+      {
+        "phaseNumber": 1,
+        "code": "PHASE1_ACUTE",
+        "title": "Phase 1: Acute Management",
+        "subtitle": "Inflammation & Passive ROM",
+        "focus": "Effusion control, isometric activation, restoring passive knee extension to 0°.",
+        "targetRtpIndex": 25,
+        "gate": { "maxAsymmetryPct": 40.0, "minRomFlexionDeg": 90, "minRsiModified": null, "requiresMdSignoff": false },
+        "typicalWearable": "Resting HRV ~48 ms, steps < 3,500/day",
+        "fhirResource": "Encounter / Condition / DiagnosticReport"
+      },
+      {
+        "phaseNumber": 2,
+        "code": "PHASE2_SUBACUTE",
+        "title": "Phase 2: Sub-Acute Rehab",
+        "subtitle": "Strength Baseline & Neuromuscular",
+        "focus": "Quad index > 80%, symmetrical gait, bilateral squat mechanics.",
+        "targetRtpIndex": 52,
+        "gate": { "maxAsymmetryPct": 20.0, "minRomFlexionDeg": 120, "minRsiModified": null, "requiresMdSignoff": false },
+        "typicalWearable": "Total daily load ~1,200 AU, sleep ~8.2 hrs",
+        "fhirResource": "Observation (Strength) / CarePlan"
+      },
+      {
+        "phaseNumber": 3,
+        "code": "PHASE3_DYNAMIC",
+        "title": "Phase 3: Dynamic Load",
+        "subtitle": "Agility, Plyometrics & Load Prep",
+        "focus": "Reactive decelerations, linear acceleration, jump-landing symmetry, isokinetic testing.",
+        "targetRtpIndex": 78,
+        "gate": { "maxAsymmetryPct": 10.0, "minRomFlexionDeg": 130, "minRsiModified": 0.35, "requiresMdSignoff": false },
+        "typicalWearable": "Max sprint ~7.8 m/s, player load ~450 AU",
+        "fhirResource": "Observation (VALD Telemetry) / Procedure"
+      },
+      {
+        "phaseNumber": 4,
+        "code": "PHASE4_SPORT_SPECIFIC",
+        "title": "Phase 4: Sport-Specific Drills",
+        "subtitle": "High Velocity & Reactive Movement",
+        "focus": "Open-field reactive cutting, sport simulation, contact conditioning, psychological readiness.",
+        "targetRtpIndex": 91,
+        "gate": { "maxAsymmetryPct": 5.0, "minRomFlexionDeg": 135, "minRsiModified": 0.42, "minAclRsiScore": 80, "requiresMdSignoff": false },
+        "typicalWearable": "High-speed running > 650 m, GPS ~9.2 m/s",
+        "fhirResource": "Observation (Catapult GPS) / Questionnaire"
+      },
+      {
+        "phaseNumber": 5,
+        "code": "PHASE5_PITCH_CLEARANCE",
+        "title": "Phase 5: Pitch Clearance",
+        "subtitle": "Full Contact & Match Readiness",
+        "focus": "Full training participation, zero mechanical deficit, psychological clearance, match roster sign-off.",
+        "targetRtpIndex": 98,
+        "gate": { "maxAsymmetryPct": 3.0, "minRomFlexionDeg": 140, "minRsiModified": 0.45, "minAclRsiScore": 90, "requiresMdSignoff": true },
+        "typicalWearable": "Full match load 100%, 0 effusion flare",
+        "fhirResource": "CarePlan (Closed) / DiagnosticReport (Final)"
+      }
+    ]
+  },
+  "clearanceStatusValues": ["Approved for Stage Progression", "Conditional", "Stage Gate Pending", "Cleared for Match"],
+  "claimStatusValues": ["Auto-Validated", "Synced to EHR", "Submitted", "Paid", "Denied"],
+  "hipaa": {
+    "encryptionAtRest": "AES-256 (Dataverse-managed / Azure Storage SSE)",
+    "encryptionInTransit": "TLS 1.2+",
+    "phiHandling": "Copilot Studio + Azure OpenAI calls must use the enterprise Azure OpenAI resource (no data retention / not used for training). Do not route PHI through consumer model endpoints."
+  }
+}

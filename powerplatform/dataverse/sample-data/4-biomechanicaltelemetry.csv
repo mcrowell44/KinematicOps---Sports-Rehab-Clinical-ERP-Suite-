@@ -1,0 +1,4 @@
+AthleteFullName,AthleteOrganization,EncounterDate,kops_testtimestamp,kops_devicehardware,kops_testtype,kops_bilateralasymmetrypct,kops_peakforceleftn,kops_peakforcerightn,kops_rsimodified,kops_passclearancethreshold
+"Marcus Crowell","Metro North Elite FC",2026-08-25T09:30:00,2026-08-25T09:15:00,"VALD ForceDecks Dual FD4000","Countermovement Jump (CMJ)",8.4,1840,2010,0.38,true
+"Elena Rostova","Lonestar Athletics Club",2026-08-24T14:15:00,2026-08-24T14:00:00,"VALD NordBord Hamstring System","Nordic Hamstring Curl Eccentric Peak",3.9,365,380,0.44,true
+"Tyler Brooks","North Texas State Football",,2026-08-22T10:30:00,"VALD ForceDecks Dual FD4000","Single Leg Drop Jump (SLDJ)",18.2,1420,1735,0.28,false

@@ -1,0 +1,8 @@
+/// Set this to your Dataverse environment URL (Phase 0.1), e.g. https://org1a2b3c.crm.dynamics.com
+expression DataverseEnvironmentUrl = "https://REPLACE-org.crm.dynamics.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e0000000-0000-0000-0000-0000000000f0
+	queryGroup: 'Parameters'
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation

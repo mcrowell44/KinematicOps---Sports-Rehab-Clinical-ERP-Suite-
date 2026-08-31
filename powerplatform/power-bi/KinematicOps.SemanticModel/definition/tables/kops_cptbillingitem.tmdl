@@ -1,0 +1,97 @@
+table kops_cptbillingitem
+	lineageTag: a0000000-0000-0000-0000-000000000004
+
+	column kops_cptbillingitemid
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: kops_cptbillingitemid
+		lineageTag: a0000000-0000-0000-0000-0000000000e0
+
+	column _kops_encounter_value
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: _kops_encounter_value
+		lineageTag: a0000000-0000-0000-0000-0000000000e1
+
+	column kops_cptcode
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kops_cptcode
+		lineageTag: a0000000-0000-0000-0000-0000000000e2
+
+	column kops_cptdescription
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kops_cptdescription
+		lineageTag: a0000000-0000-0000-0000-0000000000e3
+
+	column kops_billedunits
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: kops_billedunits
+		lineageTag: a0000000-0000-0000-0000-0000000000e4
+
+	column kops_modifiercode
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: kops_modifiercode
+		lineageTag: a0000000-0000-0000-0000-0000000000e5
+
+	column Modifier = ```
+			SWITCH([kops_modifiercode], 100000001, "GP", 100000002, "59", 100000003, "GO", 100000004, "95", "")
+			```
+		dataType: string
+		summarizeBy: none
+		lineageTag: a0000000-0000-0000-0000-0000000000e6
+
+	column kops_unitreimbursement
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		summarizeBy: sum
+		sourceColumn: kops_unitreimbursement
+		lineageTag: a0000000-0000-0000-0000-0000000000e7
+
+	column kops_claimstatus
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: kops_claimstatus
+		lineageTag: a0000000-0000-0000-0000-0000000000e8
+
+	column 'Claim Status' = ```
+			SWITCH([kops_claimstatus],
+				100000001, "Auto-Validated",
+				100000002, "Synced to EHR",
+				100000003, "Submitted",
+				100000004, "Paid",
+				100000005, "Denied",
+				"Unknown")
+			```
+		dataType: string
+		summarizeBy: none
+		lineageTag: a0000000-0000-0000-0000-0000000000e9
+
+	column 'Line Amount' = [kops_billedunits] * [kops_unitreimbursement]
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		summarizeBy: sum
+		lineageTag: a0000000-0000-0000-0000-0000000000ea
+
+	partition kops_cptbillingitem = m
+		mode: import
+		source = ```
+				let
+					Source = CommonDataService.Database(DataverseEnvironmentUrl, [CreateNavigationProperties=false]),
+					Nav = Source{[Schema="dbo", Item="kops_cptbillingitem"]}[Data],
+					Sel = Table.SelectColumns(Nav, {"kops_cptbillingitemid","_kops_encounter_value","kops_cptcode","kops_cptdescription","kops_billedunits","kops_modifiercode","kops_unitreimbursement","kops_claimstatus"})
+				in
+					Sel
+				```
+
+	annotation PBI_ResultType = Table

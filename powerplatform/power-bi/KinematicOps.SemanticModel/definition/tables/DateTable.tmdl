@@ -1,0 +1,44 @@
+table DateTable
+	lineageTag: a0000000-0000-0000-0000-000000000007
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		summarizeBy: none
+		sourceColumn: [Date]
+		lineageTag: a0000000-0000-0000-0000-0000000007c0
+
+	column Year = YEAR([Date])
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		lineageTag: a0000000-0000-0000-0000-0000000007c1
+
+	column 'Month' = FORMAT([Date], "MMM YYYY")
+		dataType: string
+		summarizeBy: none
+		sortByColumn: MonthKey
+		lineageTag: a0000000-0000-0000-0000-0000000007c2
+
+	column MonthKey = YEAR([Date]) * 100 + MONTH([Date])
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		lineageTag: a0000000-0000-0000-0000-0000000007c3
+
+	column 'Week Start' = [Date] - WEEKDAY([Date], 2) + 1
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		lineageTag: a0000000-0000-0000-0000-0000000007c4
+
+	partition DateTable = calculated
+		mode: import
+		source = ```
+				CALENDAR(DATE(2026, 1, 1), MAX(DATE(2026, 12, 31), TODAY() + 30))
+				```
+
+	annotation PBI_Id = DateTableTemplate_kinematicops

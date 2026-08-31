@@ -1,0 +1,6 @@
+role SurgeonReadOnly
+	modelPermission: read
+
+	/// Referring / consulting MD: read-only. Add a table filter here to scope by
+	/// organization once kops_athletemaster carries a surgeon or org lookup, e.g.
+	///   tablePermission kops_athletemaster = kops_athletemaster[kops_organization] = "Metro North Elite FC"

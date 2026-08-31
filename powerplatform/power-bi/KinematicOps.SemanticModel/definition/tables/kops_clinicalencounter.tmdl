@@ -1,0 +1,130 @@
+table kops_clinicalencounter
+	lineageTag: a0000000-0000-0000-0000-000000000002
+
+	column kops_clinicalencounterid
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: kops_clinicalencounterid
+		lineageTag: a0000000-0000-0000-0000-0000000000c0
+
+	column kops_encountername
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kops_encountername
+		lineageTag: a0000000-0000-0000-0000-0000000000c1
+
+	column _kops_athlete_value
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: _kops_athlete_value
+		lineageTag: a0000000-0000-0000-0000-0000000000c2
+
+	column kops_encounterdate
+		dataType: dateTime
+		formatString: General Date
+		summarizeBy: none
+		sourceColumn: kops_encounterdate
+		lineageTag: a0000000-0000-0000-0000-0000000000c3
+
+	column 'Encounter Date' = DATE(YEAR([kops_encounterdate]), MONTH([kops_encounterdate]), DAY([kops_encounterdate]))
+		dataType: dateTime
+		formatString: Short Date
+		summarizeBy: none
+		lineageTag: a0000000-0000-0000-0000-0000000000c4
+
+	column kops_protocolphase
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: kops_protocolphase
+		lineageTag: a0000000-0000-0000-0000-0000000000c5
+
+	column 'Protocol Phase' = ```
+			SWITCH([kops_protocolphase],
+				100000001, "Phase 1: Acute Management",
+				100000002, "Phase 2: Sub-Acute Rehab",
+				100000003, "Phase 3: Dynamic Load",
+				100000004, "Phase 4: Sport-Specific Drills",
+				100000005, "Phase 5: Pitch Clearance",
+				"Unspecified")
+			```
+		dataType: string
+		summarizeBy: none
+		lineageTag: a0000000-0000-0000-0000-0000000000c6
+
+	column kops_totaltimedminutes
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: kops_totaltimedminutes
+		lineageTag: a0000000-0000-0000-0000-0000000000c7
+
+	column kops_totalcptunits
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: kops_totalcptunits
+		lineageTag: a0000000-0000-0000-0000-0000000000c8
+
+	column kops_cptcompliant
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		summarizeBy: none
+		sourceColumn: kops_cptcompliant
+		lineageTag: a0000000-0000-0000-0000-0000000000c9
+
+	column kops_asymmetrypct
+		dataType: double
+		formatString: 0.0
+		summarizeBy: average
+		sourceColumn: kops_asymmetrypct
+		lineageTag: a0000000-0000-0000-0000-0000000000ca
+
+	column kops_rtpscore
+		dataType: int64
+		formatString: 0
+		summarizeBy: average
+		sourceColumn: kops_rtpscore
+		lineageTag: a0000000-0000-0000-0000-0000000000cb
+
+	column kops_clearancestatus
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: kops_clearancestatus
+		lineageTag: a0000000-0000-0000-0000-0000000000cc
+
+	column 'Clearance Status' = ```
+			SWITCH([kops_clearancestatus],
+				100000001, "Approved for Stage Progression",
+				100000002, "Conditional",
+				100000003, "Stage Gate Pending",
+				100000004, "Cleared for Match",
+				"Not set")
+			```
+		dataType: string
+		summarizeBy: none
+		lineageTag: a0000000-0000-0000-0000-0000000000cd
+
+	column kops_scribemodelsource
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kops_scribemodelsource
+		lineageTag: a0000000-0000-0000-0000-0000000000ce
+
+	partition kops_clinicalencounter = m
+		mode: import
+		source = ```
+				let
+					Source = CommonDataService.Database(DataverseEnvironmentUrl, [CreateNavigationProperties=false]),
+					Nav = Source{[Schema="dbo", Item="kops_clinicalencounter"]}[Data],
+					Sel = Table.SelectColumns(Nav, {"kops_clinicalencounterid","kops_encountername","_kops_athlete_value","kops_encounterdate","kops_protocolphase","kops_totaltimedminutes","kops_totalcptunits","kops_cptcompliant","kops_asymmetrypct","kops_rtpscore","kops_clearancestatus","kops_scribemodelsource"})
+				in
+					Sel
+				```
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,140 @@
+{
+  "version": "1.0.0",
+  "app": {
+    "displayName": "KinematicOps Clinical Console",
+    "uniqueName": "kops_clinicalconsole",
+    "description": "Clinician / operations / surgeon workspace over the KinematicOps Dataverse core. Model-driven.",
+    "iconColor": "#0B5FFF"
+  },
+  "siteMap": {
+    "areas": [
+      {
+        "title": "Clinical",
+        "groups": [
+          {
+            "title": "Caseload",
+            "subAreas": [
+              { "table": "kops_athletemaster", "title": "Athletes", "defaultView": "Active Rehab Caseload" },
+              { "table": "kops_clinicalencounter", "title": "Encounters", "defaultView": "Encounters This Week" }
+            ]
+          },
+          {
+            "title": "Measurement",
+            "subAreas": [
+              { "table": "kops_biomechanicaltelemetry", "title": "Force Plate & Dyno", "defaultView": "Failed Stage Gate" },
+              { "table": "kops_wearabletelemetry", "title": "Wearable Load", "defaultView": "Last 7 Days" }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Revenue",
+        "groups": [
+          {
+            "title": "Billing",
+            "subAreas": [
+              { "table": "kops_cptbillingitem", "title": "CPT Billing Lines", "defaultView": "Not Yet Submitted" },
+              { "table": "kops_clinicalencounter", "title": "8-Minute Audit Queue", "defaultView": "CPT Non-Compliant" }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Protocol",
+        "groups": [
+          {
+            "title": "Return to Play",
+            "subAreas": [
+              { "table": "kops_rtpprotocolgate", "title": "RTP Gates (reference)", "defaultView": "All Gates by Phase" },
+              { "type": "dashboard", "title": "RTP Command Center", "ref": "kops_rtp_dashboard" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "forms": [
+    {
+      "table": "kops_athletemaster",
+      "name": "Athlete — Main",
+      "type": "Main",
+      "tabs": [
+        {
+          "label": "Summary",
+          "sections": [
+            { "label": "Identity", "columns": ["kops_fullname", "kops_sportdiscipline", "kops_organization", "kops_assignedclinician"] },
+            { "label": "Injury", "columns": ["kops_primarydx", "kops_injurydate", "kops_activestatus"] },
+            { "label": "Return-to-Play", "columns": ["kops_currentstage", "kops_rtpreadinesspct"] }
+          ]
+        },
+        {
+          "label": "Timeline",
+          "subgrids": [
+            { "label": "Encounters", "relationship": "kops_athletemaster_kops_clinicalencounter", "view": "Encounters by Athlete (desc)" },
+            { "label": "Force Plate History", "relationship": "kops_athletemaster_kops_biomechanicaltelemetry", "view": "Telemetry by Athlete (desc)" },
+            { "label": "Wearable Load", "relationship": "kops_athletemaster_kops_wearabletelemetry", "view": "Wearable by Athlete (desc)" }
+          ]
+        }
+      ],
+      "businessProcessFlow": "kops_patienttopitch"
+    },
+    {
+      "table": "kops_clinicalencounter",
+      "name": "Encounter — Main",
+      "type": "Main",
+      "tabs": [
+        {
+          "label": "Scribe",
+          "sections": [
+            { "label": "Context", "columns": ["kops_athlete", "kops_encounterdate", "kops_protocolphase"] },
+            { "label": "Ambient Capture", "columns": ["kops_transcript"], "note": "Copilot Studio pane (Phase 6) is embedded on this tab; it writes the four SOAP fields, ICD-10, parsed metrics, and RTP score below." },
+            { "label": "SOAP", "columns": ["kops_soapsubjective", "kops_soapobjective", "kops_soapassessment", "kops_soapplan"] },
+            { "label": "AI-Extracted", "columns": ["kops_icd10", "kops_asymmetrypct", "kops_romdegrees", "kops_rtpscore", "kops_clearancestatus", "kops_scribemodelsource"] }
+          ]
+        },
+        {
+          "label": "Billing",
+          "sections": [
+            { "label": "Timed Total", "columns": ["kops_totaltimedminutes", "kops_totalcptunits", "kops_cptcompliant", "kops_powerautomatesynced"] }
+          ],
+          "subgrids": [
+            { "label": "CPT Lines", "relationship": "kops_clinicalencounter_kops_cptbillingitem", "view": "CPT Lines by Encounter" }
+          ]
+        }
+      ]
+    },
+    { "table": "kops_biomechanicaltelemetry", "name": "Telemetry — Main", "type": "Main", "sections": [
+      { "label": "Test", "columns": ["kops_athlete", "kops_encounter", "kops_testtimestamp", "kops_devicehardware", "kops_testtype"] },
+      { "label": "Result", "columns": ["kops_bilateralasymmetrypct", "kops_peakforceleftn", "kops_peakforcerightn", "kops_rsimodified", "kops_passclearancethreshold"] }
+    ]},
+    { "table": "kops_cptbillingitem", "name": "CPT Billing — Main", "type": "Main", "sections": [
+      { "label": "Line", "columns": ["kops_encounter", "kops_cptcode", "kops_cptdescription", "kops_billedunits", "kops_modifiercode"] },
+      { "label": "Revenue", "columns": ["kops_unitreimbursement", "kops_totallineamount", "kops_claimstatus"] }
+    ]},
+    { "table": "kops_wearabletelemetry", "name": "Wearable — Main", "type": "Main", "sections": [
+      { "label": "Stream", "columns": ["kops_athlete", "kops_recordedat", "kops_sourceplatform"] },
+      { "label": "Readings", "columns": ["kops_dailyhrvrmssd", "kops_sleepperformancepct", "kops_totalplayerloadau", "kops_highspeedrunningm", "kops_recoveryscore"] }
+    ]}
+  ],
+  "views": [
+    { "table": "kops_athletemaster", "name": "Active Rehab Caseload", "columns": ["kops_fullname", "kops_organization", "kops_currentstage", "kops_rtpreadinesspct", "kops_assignedclinician", "kops_activestatus"], "filter": "kops_activestatus IN ('Active Rehab','Sub-Acute')", "sort": [["kops_rtpreadinesspct", "asc"]] },
+    { "table": "kops_athletemaster", "name": "Cleared / Match Ready", "columns": ["kops_fullname", "kops_organization", "kops_currentstage", "kops_rtpreadinesspct"], "filter": "kops_activestatus IN ('Cleared for Match','Full Cleared')" },
+    { "table": "kops_clinicalencounter", "name": "Encounters This Week", "columns": ["kops_encountername", "kops_athlete", "kops_encounterdate", "kops_protocolphase", "kops_totalcptunits", "kops_cptcompliant", "kops_clearancestatus"], "filter": "kops_encounterdate ThisWeek", "sort": [["kops_encounterdate", "desc"]] },
+    { "table": "kops_clinicalencounter", "name": "CPT Non-Compliant", "columns": ["kops_encountername", "kops_athlete", "kops_encounterdate", "kops_totaltimedminutes", "kops_totalcptunits"], "filter": "kops_cptcompliant = false" },
+    { "table": "kops_clinicalencounter", "name": "CPT Lines by Encounter", "scope": "subgrid", "columns": ["kops_cptcode", "kops_cptdescription", "kops_billedunits", "kops_modifiercode", "kops_totallineamount", "kops_claimstatus"] },
+    { "table": "kops_biomechanicaltelemetry", "name": "Failed Stage Gate", "columns": ["kops_testname", "kops_athlete", "kops_testtimestamp", "kops_testtype", "kops_bilateralasymmetrypct", "kops_rsimodified", "kops_passclearancethreshold"], "filter": "kops_passclearancethreshold = false", "sort": [["kops_testtimestamp", "desc"]] },
+    { "table": "kops_wearabletelemetry", "name": "Last 7 Days", "columns": ["kops_athlete", "kops_recordedat", "kops_sourceplatform", "kops_recoveryscore", "kops_dailyhrvrmssd", "kops_totalplayerloadau"], "filter": "kops_recordedat Last7Days", "sort": [["kops_recordedat", "desc"]] },
+    { "table": "kops_cptbillingitem", "name": "Not Yet Submitted", "columns": ["kops_billingname", "kops_encounter", "kops_cptcode", "kops_billedunits", "kops_modifiercode", "kops_totallineamount", "kops_claimstatus"], "filter": "kops_claimstatus IN ('Auto-Validated','Synced to EHR')" },
+    { "table": "kops_rtpprotocolgate", "name": "All Gates by Phase", "columns": ["kops_gatename", "kops_phasenumber", "kops_targetrtpindex", "kops_maxasymmetrypct", "kops_minromflexiondeg", "kops_minrsimodified", "kops_requiresmdsignoff"], "sort": [["kops_phasenumber", "asc"]] }
+  ],
+  "dashboard": {
+    "name": "kops_rtp_dashboard",
+    "displayName": "RTP Command Center",
+    "components": [
+      { "type": "list", "table": "kops_athletemaster", "view": "Active Rehab Caseload" },
+      { "type": "chart", "table": "kops_athletemaster", "chart": "RTP Index by Stage (avg column)" },
+      { "type": "chart", "table": "kops_biomechanicaltelemetry", "chart": "Asymmetry % over time (line, by athlete)" },
+      { "type": "list", "table": "kops_clinicalencounter", "view": "CPT Non-Compliant" }
+    ]
+  }
+}
